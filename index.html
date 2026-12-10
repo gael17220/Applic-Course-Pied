@@ -201,20 +201,26 @@
     <div id="calendar-grid" class="grid grid-cols-7 gap-y-5 gap-x-1"></div>
 
     <!-- Légende -->
-    <div class="bg-cardBg border border-cardBorder rounded-2xl px-4 py-3 mt-6 space-y-2.5">
-      <div class="flex items-center gap-3">
-        <span class="w-14 shrink-0 text-[9px] font-bold uppercase tracking-wider text-textMuted">Jour</span>
-        <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#D4D4D8]">
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-zoneEf"></span>EF</span>
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-zoneSeuil"></span>Seuil / Mar.</span>
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-zoneVma"></span>VMA</span>
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#333]"></span>Repos</span>
-        </div>
+    <div
+      class="flex justify-between items-center bg-cardBg border border-cardBorder rounded-full px-4 py-2.5 text-[11px] font-medium mt-6">
+      <div class="flex items-center gap-1.5">
+        <div class="w-3 h-3 rounded-full bg-zoneEf"></div>EF
       </div>
-      <div class="flex items-start gap-3 border-t border-[#1F1F1F] pt-2.5">
-        <span class="w-14 shrink-0 text-[9px] font-bold uppercase tracking-wider text-textMuted mt-0.5">Points</span>
-        <div id="cal-kind-legend" class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#D4D4D8]"></div>
+      <div class="flex items-center gap-1.5">
+        <div class="w-3 h-3 rounded-full bg-zoneSeuil"></div>Seuil / Mar.
       </div>
+      <div class="flex items-center gap-1.5">
+        <div class="w-3 h-3 rounded-full bg-zoneVma"></div>VMA
+      </div>
+      <div class="flex items-center gap-1.5">
+        <div class="w-3 h-3 rounded-full bg-[#262626]"></div>Repos
+      </div>
+    </div>
+    <div class="flex justify-center items-center gap-3 text-[10px] text-textMuted -mt-3">
+      <span class="flex items-center gap-1"><span class="w-[6px] h-[6px] rounded-full bg-zoneEf"></span>Course</span>
+      <span class="flex items-center gap-1"><span class="w-[6px] h-[6px] rounded-full bg-brandOrange"></span>Muscu</span>
+      <span class="flex items-center gap-1"><span class="w-[6px] h-[6px] rounded-full bg-[#3B82F6]"></span>Mobilité</span>
+      <span>• plein = validé</span>
     </div>
 
     <!-- Aperçu rapide du jour sélectionné -->
@@ -2067,11 +2073,6 @@
     }
 
     function updateCalendarPreview() {
-      // Légende des points : une couleur par type de séance
-      document.getElementById('cal-kind-legend').innerHTML = Object.keys(KIND_META).map(k => `
-        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full ${KIND_META[k].bg}"></span>${k === 'run' ? 'Course' : k === 'muscu' ? 'Muscu' : KIND_META[k].label}</span>`).join('')
-        + `<span class="w-full text-[10px] text-textMuted">Point plein = séance faite · pâle = prévue</span>`;
-
       if (selectedCalWeekIdx === null) return;
       const week = state.WEEKS_DATA[selectedCalWeekIdx];
       if (!week) return;
