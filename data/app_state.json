@@ -1,7 +1,7 @@
 {
   "version": 2,
   "activePrepId": "marathon-la-rochelle-2026",
-  "updatedAt": 1796939387964,
+  "updatedAt": 1796939396833,
   "preps": [
     {
       "id": "marathon-la-rochelle-2026",
@@ -1163,7 +1163,7 @@
         "W7_Samedi": 7.6,
         "W7_Dimanche": 26.27,
         "W8_Mardi": 7.1,
-        "W8_Mercredi": 6.01,
+        "W8_Mercredi": 0,
         "W8_Jeudi": 8.13,
         "W8_Dimanche": 11.2,
         "W8_Samedi": 7.3,
