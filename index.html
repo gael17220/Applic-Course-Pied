@@ -23,7 +23,7 @@
   </script>
 
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <!-- Canvas Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <!-- Configuration Tailwind pour coller à la maquette -->
@@ -50,9 +50,9 @@
     }
   </script>
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@1.89.0/dist/umd/lucide.min.js"></script>
   <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
   <style>
     body {
       background-color: #000000;
@@ -181,6 +181,7 @@
         <h1 class="text-xl font-bold" id="cal-month-title">Août 2026</h1>
         <p class="text-[10px] text-brandOrange font-bold uppercase tracking-wide" id="cal-bloc-title">Bloc 1 :
           Transition</p>
+        <button onclick="goToday()" class="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-full border border-brandOrange/40 text-brandOrange text-[10px] font-bold uppercase tracking-wider"><i data-lucide="calendar-check" class="w-3 h-3"></i> Aujourd'hui</button>
       </div>
       <button onclick="changeMonth(1)"><i data-lucide="chevron-right" class="w-6 h-6 text-brandOrange"></i></button>
     </div>
@@ -215,6 +216,12 @@
         <div class="w-3 h-3 rounded-full bg-[#262626]"></div>Repos
       </div>
     </div>
+    <div class="flex justify-center items-center gap-3 text-[10px] text-textMuted -mt-3">
+      <span class="flex items-center gap-1"><span class="w-[6px] h-[6px] rounded-full bg-zoneEf"></span>Course</span>
+      <span class="flex items-center gap-1"><span class="w-[6px] h-[6px] rounded-full bg-brandOrange"></span>Muscu</span>
+      <span class="flex items-center gap-1"><span class="w-[6px] h-[6px] rounded-full bg-[#3B82F6]"></span>Mobilité</span>
+      <span>• plein = validé</span>
+    </div>
 
     <!-- Aperçu rapide de la séance sélectionnée -->
     <div id="calendar-preview" class="bg-cardBg border border-cardBorder rounded-2xl p-4 mt-4 cursor-pointer"
@@ -241,6 +248,8 @@
         <h1 class="text-xl font-bold" id="week-title">Semaine 3</h1>
         <p class="text-sm font-bold text-brandOrange mt-0.5 mb-0.5" id="week-name"></p>
         <p class="text-[10px] text-textMuted" id="week-desc">début 31/08 <span class="mx-1">•</span> Transition</p>
+        <p class="text-[11px] text-[#D4D4D8] mt-1.5 px-4 hidden" id="week-summary"></p>
+        <button onclick="goToday()" class="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-full border border-brandOrange/40 text-brandOrange text-[10px] font-bold uppercase tracking-wider"><i data-lucide="calendar-check" class="w-3 h-3"></i> Aujourd'hui</button>
       </div>
       <button onclick="changeWeek(1)"><i data-lucide="chevron-right" class="w-6 h-6 text-brandOrange"></i></button>
     </div>
@@ -326,6 +335,35 @@
 
     <div class="space-y-4 pb-24" id="seance-content">
       <!-- Rempli par le JS -->
+    </div>
+  </section>
+
+  <!-- ÉDITEUR DE SÉANCE (Overlay) -->
+  <section id="view-editor"
+    class="hidden bg-appBg fixed inset-0 z-[60] overflow-y-auto">
+    <div class="max-w-lg mx-auto p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))]">
+      <div class="flex items-center justify-between mb-2">
+        <button onclick="closeEditor()" class="text-textMuted text-sm font-medium">Annuler</button>
+        <h1 class="text-sm font-bold flex items-center gap-2" id="editor-title"></h1>
+        <button onclick="edSave()" class="text-brandOrange text-sm font-bold">Enregistrer</button>
+      </div>
+      <div id="editor-content"></div>
+      <button onclick="edSave()" class="w-full mt-6 bg-brandOrange text-black text-sm font-bold py-3 rounded-xl">Enregistrer</button>
+      <button id="editor-delete" onclick="edDelete()" class="w-full mt-3 text-zoneVma text-sm font-bold py-3 rounded-xl border border-zoneVma/40">Supprimer cette séance</button>
+    </div>
+  </section>
+
+  <!-- FORMULAIRE (Overlay : allures, alimentation, préparations) -->
+  <section id="view-form" class="hidden bg-appBg fixed inset-0 z-[60] overflow-y-auto">
+    <div class="max-w-lg mx-auto p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))]">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <button onclick="closeForm()" class="text-textMuted text-sm font-medium shrink-0">Annuler</button>
+        <h1 class="text-sm font-bold text-center truncate" id="form-title"></h1>
+        <button onclick="formSave()" class="text-brandOrange text-sm font-bold shrink-0">Enregistrer</button>
+      </div>
+      <div id="form-content"></div>
+      <button onclick="formSave()" class="w-full mt-6 bg-brandOrange text-black text-sm font-bold py-3 rounded-xl">Enregistrer</button>
+      <button id="form-extra" onclick="formExtra()" class="hidden w-full mt-3 text-zoneVma text-sm font-bold py-3 rounded-xl border border-zoneVma/40"></button>
     </div>
   </section>
 
@@ -456,6 +494,12 @@
       </div>
     </div>
 
+    <!-- Menus de renfo / mobilité de la prépa -->
+    <div id="menus-card" class="hidden bg-cardBg border border-brandOrange/30 rounded-2xl p-4 mt-4 mb-4">
+      <h3 class="text-sm font-bold text-brandOrange mb-3 flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i> Menus renfo & mobilité</h3>
+      <div id="menus-list" class="space-y-4"></div>
+    </div>
+
     <!-- Comparaison de toutes les préparations -->
     <div class="bg-cardBg border border-cardBorder rounded-2xl p-4 mt-4 mb-4">
       <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-brandOrange"></i> Toutes mes préparations</h3>
@@ -561,8 +605,8 @@
   </nav>
 
 
+  <script src="plan_nantes_2027.js"></script>
   <script>
-
 
     const baseMobility = [
       { exo: "Position dos creux/dos rond", rep: "10 de chaque" },
@@ -1569,13 +1613,44 @@
       p.km = p.km || {};
       p.notes = p.notes || {};
       p.custom_details = p.custom_details || {};
-      p.MUSCU_DATA = p.MUSCU_DATA || NEW_MUSCU_DATA;
+      p.session_overrides = p.session_overrides || {}; // séance par défaut modifiée : clé W{s}_{jour}_{séance}
+      p.hidden_sessions = p.hidden_sessions || {};     // séance par défaut supprimée
+      p.extra_sessions = p.extra_sessions || {};       // séances ajoutées : clé W{s}_{jour} -> [séance]
+      if (!p.perWeek) p.MUSCU_DATA = p.MUSCU_DATA || NEW_MUSCU_DATA;
       p.currentWeekIdx = p.currentWeekIdx || 0;
       return p;
     }
 
-    let root = migrateToRoot(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
-    root.preps.forEach(normalizePrep);
+    // Ajoute les plans livrés avec l'appli qui ne sont pas encore dans les données
+    function addBundledPreps(r) {
+      if (typeof PLAN_NANTES_2027 === 'undefined') return false;
+      r.addedPlans = r.addedPlans || [];
+      if (r.addedPlans.includes(PLAN_NANTES_2027.id)) {
+        // Plan livré mis à jour : on remplace le contenu des séances, en gardant coches, km, notes et modifs perso
+        const p = r.preps.find(x => x.id === PLAN_NANTES_2027.id);
+        if (!p || (p.planVersion || 1) >= (PLAN_NANTES_2027.planVersion || 1)) return false;
+        const fresh = JSON.parse(JSON.stringify(PLAN_NANTES_2027));
+        p.WEEKS_DATA = fresh.WEEKS_DATA;
+        p.menus = fresh.menus;
+        p.planVersion = fresh.planVersion;
+        return true;
+      }
+      r.addedPlans.push(PLAN_NANTES_2027.id);
+      if (r.preps.some(p => p.id === PLAN_NANTES_2027.id)) return false;
+      r.preps.push(JSON.parse(JSON.stringify(PLAN_NANTES_2027)));
+      r.activePrepId = PLAN_NANTES_2027.id; // la prépa à venir devient la prépa affichée
+      return true;
+    }
+
+    // Format courant + plans livrés + champs manquants
+    function prepareRoot(raw) {
+      const r = migrateToRoot(raw);
+      if (addBundledPreps(r) && r.updatedAt) r.updatedAt = Date.now();
+      r.preps.forEach(normalizePrep);
+      return r;
+    }
+
+    let root = prepareRoot(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
     let state = null; // préparation active (tout le reste du code lit/écrit "state")
 
     function setActivePrep(id) {
@@ -1608,6 +1683,89 @@
       return prepDayDate(prep, prep.WEEKS_DATA.length - 1, 6);
     }
 
+    // ===== SÉANCES D'UNE JOURNÉE (modèle générique) =====
+    // Séance = { key, kind: 'run'|'muscu'|'mob', title, type, detail, note, exec, groups: [{ title, exos: [exo] }], custom }
+    // exo = { name, sets, reps, load, rest, tempo, rir, info }
+    // Clés de cases cochées : W{s}_{jour}_{key} et W{s}_{jour}_{key}_exo_{i} (i = index à plat sur tous les groupes)
+    const KIND_META = {
+      run:   { label: 'Course à pied', icon: 'footprints', color: 'text-zoneEf', bg: 'bg-zoneEf', border: 'border-zoneEf' },
+      muscu: { label: 'Musculation', icon: 'dumbbell', color: 'text-brandOrange', bg: 'bg-brandOrange', border: 'border-brandOrange' },
+      mob:   { label: 'Mobilité', icon: 'activity', color: 'text-[#3B82F6]', bg: 'bg-[#3B82F6]', border: 'border-[#3B82F6]' }
+    };
+    const RUN_TYPES = ['EF', 'VMA/Vitesse', 'Seuil/Spécifique', 'Allure Marathon', 'Vitesse Chill', 'Côtes', 'Compétition'];
+
+    function defaultSessions(prep, w, dayName) {
+      const base = `W${w}_${dayName}`;
+      const day = prep.WEEKS_DATA[w].days[dayName];
+      const cd = prep.custom_details;
+      const list = [];
+      if (!day.type.includes('Repos')) {
+        list.push({ key: 'run', kind: 'run', type: day.type, detail: cd[`${base}_detail`] || day.detail, note: day.note || '' });
+      }
+      if (prep.perWeek) {
+        if (day.muscu) list.push({ key: 'muscu', kind: 'muscu', title: day.muscu.title, note: day.muscu.note || '', groups: day.muscu.groups });
+        if (day.mob) list.push({ key: 'mob', kind: 'mob', title: day.mob.title, groups: day.mob.groups });
+        return list;
+      }
+      // Ancien format (même muscu chaque semaine selon le jour)
+      const m = prep.MUSCU_DATA[dayName];
+      if (m.muscle !== 'Repos') {
+        const names = cd[`${base}_muscu_detail`] ? cd[`${base}_muscu_detail`].split('/').map(s => s.trim()).filter(Boolean) : m.exos;
+        list.push({ key: 'muscu', kind: 'muscu', title: m.muscle, exec: cd[`${base}_muscu_exec`] || m.exec || '', groups: [{ title: '', exos: names.map(n => ({ name: n })) }] });
+      }
+      if (m.plio_exos && m.plio_exos.length) {
+        list.push({ key: 'plio', kind: 'muscu', title: 'Pliométrie', groups: [{ title: '', exos: m.plio_exos.map(p => ({ name: p.name, sets: String(p.sets.length), reps: p.sets.join(' / '), rest: p.recup || '' })) }] });
+      }
+      if (m.mob_exos && m.mob_exos.length) {
+        const exos = cd[`${base}_mob_detail`]
+          ? cd[`${base}_mob_detail`].split('/').map(s => s.trim()).filter(Boolean).map(n => ({ name: n }))
+          : m.mob_exos.map(x => ({ name: x.exo, reps: x.rep }));
+        list.push({ key: 'mob', kind: 'mob', title: 'Mobilité / Récupération', groups: [{ title: '', exos }] });
+      }
+      return list;
+    }
+
+    function getDaySessions(prep, w, dayName) {
+      const base = `W${w}_${dayName}`;
+      const list = defaultSessions(prep, w, dayName)
+        .filter(s => !prep.hidden_sessions[`${base}_${s.key}`])
+        .map(s => {
+          const o = prep.session_overrides[`${base}_${s.key}`];
+          return o ? Object.assign({}, o, { key: s.key, kind: s.kind }) : s;
+        });
+      (prep.extra_sessions[base] || []).forEach(x => list.push(Object.assign({}, x, { custom: true })));
+      return list;
+    }
+
+    function sessionLabel(s) {
+      if (s.kind === 'run') return 'Séance course';
+      if (s.kind === 'muscu') return s.title ? `Musculation — ${s.title}` : 'Musculation';
+      return s.title || 'Mobilité';
+    }
+    const sessionExos = s => (s.groups || []).flatMap(g => g.exos || []);
+    const kmKey = (w, dayName, s) => s.key === 'run' ? `W${w}_${dayName}` : `W${w}_${dayName}_${s.key}`;
+
+    function dayKm(prep, w, dayName) {
+      return getDaySessions(prep, w, dayName)
+        .filter(s => s.kind === 'run')
+        .reduce((t, s) => t + (parseFloat(prep.km[kmKey(w, dayName, s)]) || 0), 0);
+    }
+
+    // Compte les séances prévues / faites par catégorie sur une semaine
+    function weekCounts(prep, w) {
+      const c = { run: [0, 0], muscu: [0, 0], mob: [0, 0], km: 0 };
+      DAYS.forEach(dayName => {
+        getDaySessions(prep, w, dayName).forEach(s => {
+          c[s.kind][0]++;
+          if (prep.checks[`W${w}_${dayName}_${s.key}`]) c[s.kind][1]++;
+        });
+        c.km += dayKm(prep, w, dayName);
+      });
+      return c;
+    }
+
+    const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
     // Globals for Calendar
     const __today = new Date();
     const __currentD = new Date(__today.getFullYear(), __today.getMonth(), __today.getDate());
@@ -1632,6 +1790,31 @@
       selectedWeekForSeance = selectedCalWeekIdx;
     }
     initSelectionForPrep();
+
+    // Prépa du jour : celle qui contient aujourd'hui, sinon la prochaine à venir, sinon la dernière terminée
+    function prepForToday() {
+      const by = (a, b) => parseISO(a.startDate) - parseISO(b.startDate);
+      const preps = root.preps.slice().sort(by);
+      return preps.find(p => parseISO(p.startDate) <= __currentD && __currentD <= prepEndDate(p))
+        || preps.find(p => parseISO(p.startDate) > __currentD)
+        || preps[preps.length - 1];
+    }
+
+    // Change la prépa affichée depuis le calendrier (sans toucher à la date de modif des données)
+    function switchPrepQuietly(id) {
+      if (id === state.id) return;
+      setActivePrep(id);
+      statsPrepId = null;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(root));
+      renderHeader();
+    }
+
+    // Revient au jour actuel (ou au début / à la fin de la prépa si on est en dehors)
+    function goToday() {
+      switchPrepQuietly(prepForToday().id);
+      initSelectionForPrep();
+      if (currentView === 'week') renderWeek(); else renderCalendar();
+    }
 
     let kmChartInstance = null;
     let zoneChartInstance = null;
@@ -1688,15 +1871,15 @@
     }
 
     function getBadgeClass(type) {
-      if (type.includes("VMA") || type.includes("Vitesse")) return "badge-vma";
-      if (type.includes("Seuil") || type.includes("Marathon")) return "badge-seuil";
+      if (type.includes("VMA") || type.includes("Vitesse") || type.includes("Côtes")) return "badge-vma";
+      if (type.includes("Seuil") || type.includes("Marathon") || type.includes("Compétition")) return "badge-seuil";
       if (type.includes("EF")) return "badge-ef";
       return "badge-repos";
     }
 
     function getCalClass(type) {
-      if (type.includes("VMA") || type.includes("Vitesse")) return "cal-vma";
-      if (type.includes("Seuil") || type.includes("Marathon")) return "cal-seuil";
+      if (type.includes("VMA") || type.includes("Vitesse") || type.includes("Côtes")) return "cal-vma";
+      if (type.includes("Seuil") || type.includes("Marathon") || type.includes("Compétition")) return "cal-seuil";
       if (type.includes("EF")) return "cal-ef";
       return "cal-repos";
     }
@@ -1714,13 +1897,16 @@
       renderCalendar();
     }
 
+    // Toutes les prépas à la suite ; en cas de chevauchement, la prépa active l'emporte
     function buildDateMap() {
       const dateMap = {};
-      state.WEEKS_DATA.forEach((week, wIdx) => {
-        DAYS.forEach((dayName, dayIdx) => {
-          const dayData = week.days[dayName];
-          const dateStr = fmtDMY(prepDayDate(state, wIdx, dayIdx));
-          dateMap[dateStr] = { wIdx, dayName, dayData, weekBloc: week.bloc };
+      [...root.preps.filter(p => p !== state), state].forEach(prep => {
+        prep.WEEKS_DATA.forEach((week, wIdx) => {
+          DAYS.forEach((dayName, dayIdx) => {
+            const dayData = week.days[dayName];
+            const dateStr = fmtDMY(prepDayDate(prep, wIdx, dayIdx));
+            dateMap[dateStr] = { prep, wIdx, dayName, dayData, weekBloc: week.bloc };
+          });
         });
       });
       return dateMap;
@@ -1728,6 +1914,7 @@
 
     function getBlocColorClass(blocStr) {
       if (!blocStr) return "bg-transparent";
+      if (blocStr.includes("0 :")) return "bg-[#10B981]";
       if (blocStr.includes("1 :")) return "bg-[#3B82F6]";
       if (blocStr.includes("2 :")) return "bg-[#8B5CF6]";
       if (blocStr.includes("3 :")) return "bg-[#EC4899]";
@@ -1762,6 +1949,7 @@
       }
 
       let blocsInMonth = new Map(); // Pour la légende
+      const prepsInMonth = new Set();
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${d.toString().padStart(2, '0')}/${(currentCalMonth + 1).toString().padStart(2, '0')}/${currentCalYear}`;
@@ -1771,27 +1959,28 @@
           if (entry.weekBloc && !currentBloc) currentBloc = entry.weekBloc;
           else if (entry.weekBloc) currentBloc = entry.weekBloc;
 
+          const P = entry.prep;
+          prepsInMonth.add(P);
           const blocNameClean = currentBloc ? (currentBloc.split(' : ')[1] || currentBloc).trim() : "";
-          if (currentBloc && !blocsInMonth.has(currentBloc)) {
-            blocsInMonth.set(currentBloc, { name: blocNameClean, color: getBlocColorClass(currentBloc) });
+          if (currentBloc && !blocsInMonth.has(P.id + currentBloc)) {
+            blocsInMonth.set(P.id + currentBloc, { name: blocNameClean, color: getBlocColorClass(currentBloc) });
           }
 
           const isSelected = (dateStr === selectedCalDateStr);
-          const baseClass = getCalClass(entry.dayData.type);
           const selectedClass = isSelected ? 'cal-selected' : '';
 
-          const rDone = !!state.checks[`W${entry.wIdx}_${entry.dayName}_run`];
-          const mDone = !!state.checks[`W${entry.wIdx}_${entry.dayName}_muscu`];
-          const mobDone = !!state.checks[`W${entry.wIdx}_${entry.dayName}_mob`];
+          // Un point par séance sous le jour : plein = validée, pâle = prévue (ordre : course, muscu, mobilité)
+          const order = { run: 0, muscu: 1, mob: 2 };
+          const sess = getDaySessions(P, entry.wIdx, entry.dayName).sort((a, b) => order[a.kind] - order[b.kind]);
+          const firstRun = sess.find(s => s.kind === 'run');
+          const baseClass = getCalClass(firstRun ? (firstRun.type || 'EF') : 'Repos');
+          const dots = sess.map(s => {
+            const done = P.checks[`W${entry.wIdx}_${entry.dayName}_${s.key}`];
+            return `<span class="w-[6px] h-[6px] rounded-full ${KIND_META[s.kind].bg} ${done ? '' : 'opacity-25'}"></span>`;
+          }).join('');
+          const checkHtml = dots ? `<span class="absolute left-1/2 -translate-x-1/2 top-full mt-[3px] flex gap-[3px]">${dots}</span>` : '';
 
-          let checksHtml = '';
-          if (rDone) checksHtml += `<i data-lucide="check" class="w-3 h-3 text-white bg-zoneEf rounded-full p-[2px] absolute top-0 -right-1.5 shadow-sm z-10 border border-[#0A0A0A]"></i>`;
-          if (mDone) checksHtml += `<i data-lucide="check" class="w-3 h-3 text-white bg-brandOrange rounded-full p-[2px] absolute top-1/2 -translate-y-1/2 -right-2 shadow-sm z-10 border border-[#0A0A0A]"></i>`;
-          if (mobDone) checksHtml += `<i data-lucide="check" class="w-3 h-3 text-white bg-[#3B82F6] rounded-full p-[2px] absolute bottom-0 -right-1.5 shadow-sm z-10 border border-[#0A0A0A]"></i>`;
-
-          const checkHtml = checksHtml;
-
-          currentWeekHtml += `<div class="calendar-day ${baseClass} ${selectedClass} cursor-pointer transition-transform active:scale-95 shadow-sm relative" onclick="selectCalDate('${dateStr}', '${entry.dayName}', ${entry.wIdx})">${d}${checkHtml}</div>`;
+          currentWeekHtml += `<div class="calendar-day ${baseClass} ${selectedClass} cursor-pointer transition-transform active:scale-95 shadow-sm relative" onclick="selectCalDate('${dateStr}', '${entry.dayName}', ${entry.wIdx}, '${P.id}')">${d}${checkHtml}</div>`;
         } else {
           currentWeekHtml += `<div class="calendar-day cal-repos opacity-20">${d}</div>`;
         }
@@ -1822,6 +2011,10 @@
       blocLegendContainer.innerHTML = '';
       blocLegendContainer.className = "flex flex-wrap justify-center gap-x-4 gap-y-1 mt-2";
 
+      if (prepsInMonth.size > 0) {
+        blocLegendContainer.innerHTML += `<div class="w-full flex flex-wrap justify-center gap-2 mb-1">${[...prepsInMonth].map(p => `
+          <span class="px-2 py-0.5 rounded-full border text-[9px] font-bold uppercase tracking-wider ${p === state ? 'border-brandOrange/50 text-brandOrange' : 'border-[#333] text-textMuted'}">${esc(p.name)}</span>`).join('')}</div>`;
+      }
       if (blocsInMonth.size > 0) {
         blocsInMonth.forEach(bloc => {
           blocLegendContainer.innerHTML += `
@@ -1832,14 +2025,15 @@
                 `;
         });
       } else {
-        blocLegendContainer.innerHTML = `<div class="text-[10px] uppercase font-bold text-brandOrange tracking-widest">-</div>`;
+        blocLegendContainer.innerHTML += `<div class="text-[10px] uppercase font-bold text-brandOrange tracking-widest">-</div>`;
       }
 
       updateCalendarPreview();
       lucide.createIcons();
     }
 
-    function selectCalDate(dateStr, dayName, wIdx) {
+    function selectCalDate(dateStr, dayName, wIdx, prepId) {
+      if (prepId) switchPrepQuietly(prepId); // jour d'une autre prépa : elle devient la prépa affichée
       selectedCalDateStr = dateStr;
       selectedCalDayName = dayName;
       selectedCalWeekIdx = wIdx;
@@ -1850,92 +2044,45 @@
       if (selectedCalWeekIdx === null) return;
       const week = state.WEEKS_DATA[selectedCalWeekIdx];
       if (!week) return;
-      const day = week.days[selectedCalDayName];
-      const muscu = state.MUSCU_DATA[selectedCalDayName];
+      const w = selectedCalWeekIdx, dayName = selectedCalDayName;
 
-      document.getElementById('prev-date').innerText = `${selectedCalDayName} ${dateLabel(selectedCalWeekIdx, selectedCalDayName)}`;
+      document.getElementById('prev-date').innerText = `${dayName} ${dateLabel(w, dayName)}`;
+      document.getElementById('prev-badge').classList.add('hidden');
+      document.getElementById('prev-muscu').classList.add('hidden');
 
-      const badge = document.getElementById('prev-badge');
-      badge.classList.add('hidden'); // On n'utilise plus le badge séparé ici
-
-      const prevTitle = document.getElementById('prev-title');
-      const prevMuscu = document.getElementById('prev-muscu');
-      prevMuscu.classList.add('hidden'); // On n'utilise plus l'encart muscu séparé
-
+      const sessions = getDaySessions(state, w, dayName);
       let contentHTML = '<div class="flex flex-col gap-2.5 mt-2">';
-
-      // Course
-      if (!day.type.includes('Repos')) {
-        const isRunDone = !!state.checks[`W${selectedCalWeekIdx}_${selectedCalDayName}_run`];
+      sessions.forEach(s => {
+        const meta = KIND_META[s.kind];
+        const done = !!state.checks[`W${w}_${dayName}_${s.key}`];
+        const tag = s.kind === 'run'
+          ? `<span class="px-2 py-0.5 text-[9px] rounded-full font-bold uppercase text-right ${getBadgeClass(s.type || '')}">${esc(s.type)}</span>`
+          : (s.kind === 'muscu' && s.title ? `<span class="px-2 py-0.5 text-[9px] text-brandOrange border border-brandOrange/30 bg-brandOrange/10 rounded-full font-bold uppercase tracking-wider text-right truncate max-w-[55%]">${esc(s.title)}</span>` : '');
         contentHTML += `
                 <div class="flex items-center justify-between w-full gap-3">
                    <div class="flex items-center gap-2 text-sm font-bold text-white whitespace-nowrap shrink-0">
-                     <i data-lucide="person-standing" class="w-4 h-4 text-zoneEf"></i> 
-                     Course à pied
+                     <i data-lucide="${done ? 'check-circle-2' : meta.icon}" class="w-4 h-4 ${meta.color}"></i>
+                     ${meta.label}
                    </div>
-                   <span class="px-2 py-0.5 text-[9px] rounded-full font-bold uppercase text-right ${getBadgeClass(day.type)}">${day.type}</span>
-                </div>
-            `;
-      }
-
-      // Muscu
-      if (muscu.muscle !== "Repos") {
-        const isMuscuDone = !!state.checks[`W${selectedCalWeekIdx}_${selectedCalDayName}_muscu`];
-        contentHTML += `
-                <div class="flex items-center justify-between w-full gap-3">
-                   <div class="flex items-center gap-2 text-sm font-bold text-white whitespace-nowrap shrink-0">
-                     <i data-lucide="dumbbell" class="w-4 h-4 text-brandOrange"></i> 
-                     Musculation
-                   </div>
-                   <span class="px-2 py-0.5 text-[9px] text-brandOrange border border-brandOrange/30 bg-brandOrange/10 rounded-full font-bold uppercase tracking-wider text-right">${muscu.muscle}</span>
-                </div>
-            `;
-      }
-
-      // Plio
-      if (muscu.plio_exos && muscu.plio_exos.length > 0) {
-        const isPlioDone = !!state.checks[`W${selectedCalWeekIdx}_${selectedCalDayName}_plio`];
-        contentHTML += `
-                <div class="flex items-center justify-between w-full gap-3">
-                   <div class="flex items-center gap-2 text-sm font-bold text-white whitespace-nowrap shrink-0">
-                     <i data-lucide="dumbbell" class="w-4 h-4 text-brandOrange"></i> 
-                     Musculation
-                   </div>
-                   <span class="px-2 py-0.5 text-[9px] text-brandOrange border border-brandOrange/30 bg-brandOrange/10 rounded-full font-bold uppercase tracking-wider text-right">PLIO</span>
-                </div>
-            `;
-      }
-
-      // Mobilité
-      if (muscu.mob_exos && muscu.mob_exos.length > 0) {
-        const isMobDone = !!state.checks[`W${selectedCalWeekIdx}_${selectedCalDayName}_mob`];
-        contentHTML += `
-                <div class="flex items-center gap-2 text-sm font-bold text-white">
-                   <i data-lucide="activity" class="w-4 h-4 text-[#3B82F6]"></i> 
-                   Mobilité
-                </div>
-            `;
-      }
-
-      // Si tout est au repos
-      if (day.type.includes('Repos') && muscu.muscle === "Repos" && (!muscu.mob_exos || muscu.mob_exos.length === 0)) {
+                   ${tag}
+                </div>`;
+      });
+      if (sessions.length === 0) {
         contentHTML += `
                 <div class="flex items-center gap-2 text-sm font-bold text-textMuted">
                    <i data-lucide="coffee" class="w-4 h-4"></i> Journée de repos
-                </div>
-            `;
+                </div>`;
       }
-
       contentHTML += '</div>';
-      prevTitle.innerHTML = contentHTML;
+      document.getElementById('prev-title').innerHTML = contentHTML;
 
-      const kmDone = parseFloat(state.km[`W${selectedCalWeekIdx}_${selectedCalDayName}`]) || 0;
-      const rDone = !!state.checks[`W${selectedCalWeekIdx}_${selectedCalDayName}_run`];
-
+      const km = dayKm(state, w, dayName);
+      const rDone = sessions.some(s => s.kind === 'run' && state.checks[`W${w}_${dayName}_${s.key}`]);
+      const kmTxt = Math.round(km * 100) / 100;
       if (rDone) {
-        document.getElementById('prev-km-check').innerHTML = `<span class="text-zoneEf font-bold flex items-center gap-1 mt-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Validé (${kmDone} km)</span>`;
-      } else if (kmDone > 0) {
-        document.getElementById('prev-km-check').innerHTML = `${kmDone} km saisis`;
+        document.getElementById('prev-km-check').innerHTML = `<span class="text-zoneEf font-bold flex items-center gap-1 mt-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Validé (${kmTxt} km)</span>`;
+      } else if (km > 0) {
+        document.getElementById('prev-km-check').innerHTML = `${kmTxt} km saisis`;
       } else {
         document.getElementById('prev-km-check').innerHTML = ``;
       }
@@ -1971,76 +2118,64 @@
       const blocName = week.bloc.split(' : ')[1] || week.bloc;
       document.getElementById('week-desc').innerText = `début ${dateLabel(state.currentWeekIdx, 'Lundi')} • ${blocName}`;
 
-      let kmDone = 0;
-      let runTotal = 0, runDone = 0;
-      let muscuTotal = 0, muscuDone = 0;
-      let mobTotal = 0, mobDone = 0;
+      const summaryEl = document.getElementById('week-summary');
+      summaryEl.innerText = week.desc || '';
+      summaryEl.classList.toggle('hidden', !week.desc);
 
+      const w = state.currentWeekIdx;
+      const counts = weekCounts(state, w);
       const container = document.getElementById('days-container');
       container.innerHTML = '';
 
       DAYS.forEach((dayName, idx) => {
         const day = week.days[dayName];
-        const muscu = state.MUSCU_DATA[dayName];
-        
-        if (!day.type.includes('Repos')) {
-           runTotal++;
-           if (state.checks[`W${state.currentWeekIdx}_${dayName}_run`]) runDone++;
-        }
-        if (muscu.muscle !== "Repos") {
-           muscuTotal++;
-           if (state.checks[`W${state.currentWeekIdx}_${dayName}_muscu`]) muscuDone++;
-        }
-        if (muscu.plio_exos && muscu.plio_exos.length > 0) {
-           muscuTotal++;
-           if (state.checks[`W${state.currentWeekIdx}_${dayName}_plio`]) muscuDone++;
-        }
-        if (muscu.mob_exos && muscu.mob_exos.length > 0) {
-           mobTotal++;
-           if (state.checks[`W${state.currentWeekIdx}_${dayName}_mob`]) mobDone++;
-        }
+        const sessions = getDaySessions(state, w, dayName);
+        const run = sessions.find(s => s.kind === 'run');
+        const km = dayKm(state, w, dayName);
+        const runs = sessions.filter(s => s.kind === 'run');
+        const isDone = runs.length > 0 && runs.every(s => state.checks[`W${w}_${dayName}_${s.key}`]);
 
-        const kmKey = `W${state.currentWeekIdx}_${dayName}`;
-        const kmValue = state.km[kmKey] || '';
-        const isDone = !!state.checks[`W${state.currentWeekIdx}_${dayName}_run`];
-
-        kmDone += parseFloat(state.km[kmKey]) || 0;
-
-        let checkIcon = isDone
+        const checkIcon = isDone
           ? `<div class="w-6 h-6 rounded-full bg-brandSuccess flex items-center justify-center animate-pop shadow-[0_0_10px_rgba(34,197,94,0.3)]"><i data-lucide="check" class="w-3.5 h-3.5 text-black"></i></div>`
           : ``;
 
-        let subLine = "";
-        if (muscu.muscle !== "Repos") subLine += `<div class="flex items-center gap-1"><i data-lucide="dumbbell" class="w-2.5 h-2.5"></i> ${muscu.muscle}</div>`;
-        if (muscu.plio_exos && muscu.plio_exos.length > 0) subLine += `<div class="flex items-center gap-1"><i data-lucide="dumbbell" class="w-2.5 h-2.5"></i> Plio</div>`;
-        if (muscu.mob_exo) subLine += `<div class="flex items-center gap-1"><i data-lucide="activity" class="w-2.5 h-2.5"></i> Mobilité</div>`;
+        const subLine = sessions.filter(s => s !== run).map(s => {
+          const meta = KIND_META[s.kind];
+          const txt = s.kind === 'run' ? 'Course' : (s.kind === 'muscu' ? (s.title || 'Muscu') : 'Mobilité');
+          const done = state.checks[`W${w}_${dayName}_${s.key}`];
+          return `<div class="flex items-center gap-1 ${done ? 'text-zoneEf' : ''} min-w-0"><i data-lucide="${meta.icon}" class="w-2.5 h-2.5 shrink-0"></i> <span class="truncate">${esc(txt)}</span></div>`;
+        }).join('');
+
+        const badgeType = run ? run.type : day.type;
+        const mainText = run ? run.detail : (sessions.length ? '' : day.detail);
 
         container.innerHTML += `
-          <div class="bg-cardBg border border-cardBorder hover:border-[#333] transition-colors rounded-2xl p-4 flex items-center cursor-pointer" onclick="openSeance('${dayName}', ${state.currentWeekIdx})">
+          <div class="bg-cardBg border border-cardBorder hover:border-[#333] transition-colors rounded-2xl p-4 flex items-center cursor-pointer" onclick="openSeance('${dayName}', ${w})">
             <!-- Date Gauche -->
             <div class="w-10 text-center">
               <div class="text-[10px] font-bold text-textMuted uppercase">${DAYS_SHORT[idx]}</div>
-              <div class="text-sm font-bold text-white mt-1">${dateLabel(state.currentWeekIdx, dayName).split('/')[0]}</div>
+              <div class="text-sm font-bold text-white mt-1">${dateLabel(w, dayName).split('/')[0]}</div>
             </div>
 
             <!-- Contenu Centre -->
-            <div class="flex-1 px-3 border-l border-cardBorder ml-2 pl-4">
-              <span class="px-2 py-1 text-[10px] rounded-full font-bold uppercase ${getBadgeClass(day.type)}">${day.type}</span>
-              <div class="text-sm font-medium text-white mt-2 leading-snug line-clamp-2">${state.custom_details[`W${state.currentWeekIdx}_${dayName}_detail`] || day.detail}</div>
-              ${subLine ? `<div class="flex items-center gap-2 text-[10px] text-textMuted mt-2">${subLine}</div>` : ''}
+            <div class="flex-1 min-w-0 px-3 border-l border-cardBorder ml-2 pl-4">
+              <span class="px-2 py-1 text-[10px] rounded-full font-bold uppercase ${getBadgeClass(badgeType)}">${esc(badgeType)}</span>
+              ${mainText ? `<div class="text-sm font-medium text-white mt-2 leading-snug line-clamp-2">${esc(mainText)}</div>` : ''}
+              ${subLine ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-textMuted mt-2">${subLine}</div>` : ''}
             </div>
 
             <!-- Validation Droite -->
             <div class="text-right flex flex-col items-end justify-center min-w-[50px] gap-2">
-              <div class="text-base font-bold text-white">${kmValue ? kmValue + ' <span class="text-[10px] text-textMuted font-normal ml-0.5">km</span>' : '<span class="text-textMuted">—</span>'}</div>
+              <div class="text-base font-bold text-white">${km ? (Math.round(km * 100) / 100) + ' <span class="text-[10px] text-textMuted font-normal ml-0.5">km</span>' : '<span class="text-textMuted">—</span>'}</div>
               <div>${checkIcon}</div>
             </div>
           </div>
         `;
       });
 
+      const kmDone = counts.km;
       document.getElementById('km-done').innerText = kmDone % 1 === 0 ? kmDone : kmDone.toFixed(1);
-      
+
       const setGauge = (idPrefix, done, total) => {
         const gauge = document.getElementById(`${idPrefix}-gauge`);
         const text = document.getElementById(`${idPrefix}-text`);
@@ -2052,9 +2187,9 @@
           gauge.style.strokeDasharray = `${pct}, 100`;
         }
       };
-      setGauge('week-run', runDone, runTotal);
-      setGauge('week-muscu', muscuDone, muscuTotal);
-      setGauge('week-mob', mobDone, mobTotal);
+      setGauge('week-run', counts.run[1], counts.run[0]);
+      setGauge('week-muscu', counts.muscu[1], counts.muscu[0]);
+      setGauge('week-mob', counts.mob[1], counts.mob[0]);
 
       const isWeekValidated = !!state.checks[`W${state.currentWeekIdx}_validated`];
       const weekValBtnClass = isWeekValidated 
@@ -2105,66 +2240,16 @@
       renderCalendar();
     }
 
-    function saveKm(dayName, weekIdx, value) {
-      state.km[`W${weekIdx}_${dayName}`] = parseFloat(value) || 0;
+    function saveKm(dayName, weekIdx, key, value) {
+      const s = getDaySessions(state, weekIdx, dayName).find(x => x.key === key);
+      if (!s) return;
+      state.km[kmKey(weekIdx, dayName, s)] = parseFloat(String(value).replace(',', '.')) || 0;
       save();
     }
 
-    function saveNote(dayName, type, weekIdx, value) {
-      state.notes[`W${weekIdx}_${dayName}_${type}`] = value;
+    function saveNote(dayName, key, weekIdx, value) {
+      state.notes[`W${weekIdx}_${dayName}_${key}`] = value;
       save();
-    }
-
-    function editMuscuDetail(dayName, weekIdx) {
-      const key = `W${weekIdx}_${dayName}_muscu_detail`;
-      const baseMuscu = state.MUSCU_DATA[dayName];
-      const defaultStr = baseMuscu.exos ? baseMuscu.exos.join(" / ") : "";
-      const currentDetail = state.custom_details[key] || defaultStr;
-      const newDetail = prompt("Modifier les exercices (séparez par / pour faire une liste) :", currentDetail);
-      if (newDetail !== null && newDetail.trim() !== "") {
-        state.custom_details[key] = newDetail.trim();
-        save();
-        renderSeance(dayName, weekIdx);
-      }
-    }
-
-    function editMuscuExec(dayName, weekIdx) {
-      const key = `W${weekIdx}_${dayName}_muscu_exec`;
-      const baseMuscu = state.MUSCU_DATA[dayName];
-      const currentExec = state.custom_details[key] || baseMuscu.exec || "";
-      const newExec = prompt("Modifier l'exécution (séparez les paramètres par |) :", currentExec);
-      if (newExec !== null && newExec.trim() !== "") {
-        state.custom_details[key] = newExec.trim();
-        save();
-        renderSeance(dayName, weekIdx);
-      }
-    }
-
-    function editMobDetail(dayName, weekIdx) {
-      const key = `W${weekIdx}_${dayName}_mob_detail`;
-      const baseMuscu = state.MUSCU_DATA[dayName];
-      let defaultStr = "";
-      if (baseMuscu.mob_exos && baseMuscu.mob_exos.length > 0) {
-        defaultStr = baseMuscu.mob_exos.map(m => `${m.exo} (${m.rep})`).join(" / ");
-      }
-      const currentDetail = state.custom_details[key] || defaultStr;
-      const newDetail = prompt("Modifier les exercices de mobilité (séparez par / pour faire une liste) :", currentDetail);
-      if (newDetail !== null && newDetail.trim() !== "") {
-        state.custom_details[key] = newDetail.trim();
-        save();
-        renderSeance(dayName, weekIdx);
-      }
-    }
-
-    function editSessionDetail(dayName, weekIdx) {
-      const key = `W${weekIdx}_${dayName}_detail`;
-      const currentDetail = state.custom_details[key] || state.WEEKS_DATA[weekIdx].days[dayName].detail;
-      const newDetail = prompt("Modifier la séance de course :", currentDetail);
-      if (newDetail !== null && newDetail.trim() !== "") {
-        state.custom_details[key] = newDetail.trim();
-        save();
-        renderSeance(dayName, weekIdx);
-      }
     }
 
     function triggerConfetti(isWeek) {
@@ -2182,49 +2267,37 @@
       }
     }
 
-    function toggleCheck(dayName, type, weekIdx) {
-      const key = `W${weekIdx}_${dayName}_${type}`;
-      state.checks[key] = !state.checks[key];
-      
-      let weekJustValidated = false;
+    function toggleCheck(dayName, key, weekIdx) {
+      const checkKey = `W${weekIdx}_${dayName}_${key}`;
+      state.checks[checkKey] = !state.checks[checkKey];
+      const s = getDaySessions(state, weekIdx, dayName).find(x => x.key === key);
 
-      // Auto-validation of the week if all run sessions are checked
-      if (type === 'run') {
-        const week = state.WEEKS_DATA[weekIdx];
-        const ALL_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-        let allDone = true;
-        let hasRun = false;
-        ALL_DAYS.forEach(d => {
-          if (!week.days[d].type.includes('Repos')) {
+      let weekJustValidated = false;
+      // Validation automatique de la semaine quand toutes les courses sont cochées
+      if (s && s.kind === 'run') {
+        let allDone = true, hasRun = false;
+        DAYS.forEach(d => {
+          getDaySessions(state, weekIdx, d).filter(x => x.kind === 'run').forEach(x => {
             hasRun = true;
-            if (!state.checks[`W${weekIdx}_${d}_run`]) {
-              allDone = false;
-            }
-          }
+            if (!state.checks[`W${weekIdx}_${d}_${x.key}`]) allDone = false;
+          });
         });
-        if (hasRun && allDone && state.checks[key]) {
+        if (hasRun && allDone && state.checks[checkKey]) {
           if (!state.checks[`W${weekIdx}_validated`]) weekJustValidated = true;
           state.checks[`W${weekIdx}_validated`] = true;
-        } else if (!state.checks[key]) {
+        } else if (!state.checks[checkKey]) {
           state.checks[`W${weekIdx}_validated`] = false;
         }
       }
 
       save();
       renderSeance(dayName, weekIdx);
-
-      if (state.checks[key]) {
-        if (weekJustValidated) {
-          triggerConfetti(true);
-        } else {
-          triggerConfetti(false);
-        }
-      }
+      if (state.checks[checkKey]) triggerConfetti(weekJustValidated);
     }
 
-    function toggleExoCheck(dayName, type, weekIdx, exoIdx) {
-      const key = `W${weekIdx}_${dayName}_${type}_exo_${exoIdx}`;
-      state.checks[key] = !state.checks[key];
+    function toggleExoCheck(dayName, key, weekIdx, exoIdx) {
+      const k = `W${weekIdx}_${dayName}_${key}_exo_${exoIdx}`;
+      state.checks[k] = !state.checks[k];
       save();
       renderSeance(dayName, weekIdx);
     }
@@ -2234,373 +2307,695 @@
       state.checks[key] = !state.checks[key];
       save();
       renderWeek();
-      
-      if (state.checks[key]) {
-        triggerConfetti(true);
-      }
+      if (state.checks[key]) triggerConfetti(true);
     }
 
+    // --- RENDU D'UN EXERCICE (séries, reps, charge, repos, tempo, RIR) ---
+    function exoChips(e, iconColor) {
+      const chip = (icon, txt) => `
+        <div class="bg-[#1A1A1A] border border-[#2A2A2A] px-2 py-1 rounded-md text-[10px] text-[#D4D4D8] flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="${icon}" class="w-3 h-3 ${iconColor}"></i> ${esc(txt)}
+        </div>`;
+      let out = '';
+      if (e.sets && e.reps) out += chip('layers', `${e.sets} × ${e.reps}`);
+      else if (e.reps) out += chip('rotate-cw', e.reps);
+      else if (e.sets) out += chip('layers', `${e.sets} séries`);
+      if (e.load) out += chip('weight', e.load);
+      if (e.rest) out += chip('timer', `${e.rest} récup`);
+      if (e.tempo) out += chip('gauge', `Tempo ${e.tempo}`);
+      if (e.rir) out += chip('target', /^RIR/i.test(e.rir) ? e.rir : `RIR ${e.rir}`);
+      return out;
+    }
+
+    function renderExoList(s, dayName, weekIdx) {
+      const meta = KIND_META[s.kind];
+      const checked = `${meta.bg} ${meta.border} text-black`;
+      let idx = 0;
+      return (s.groups || []).map(g => {
+        const items = (g.exos || []).map(e => {
+          const i = idx++;
+          const token = e.id || i; // identifiant stable si l'exercice a été édité, sinon sa position
+          const isChecked = !!state.checks[`W${weekIdx}_${dayName}_${s.key}_exo_${token}`];
+          const chips = exoChips(e, meta.color);
+          return `
+            <li class="py-2.5 border-b border-[#1F1F1F] last:border-0">
+              <div class="flex items-start gap-3 cursor-pointer" onclick="toggleExoCheck('${dayName}', '${s.key}', ${weekIdx}, '${token}')">
+                <div class="w-5 h-5 mt-0.5 rounded border ${isChecked ? checked : 'border-[#525252]'} flex items-center justify-center shrink-0">
+                  ${isChecked ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-sm font-semibold ${isChecked ? 'line-through text-textMuted' : 'text-white'}">${esc(e.name)}</div>
+                  ${chips ? `<div class="flex flex-wrap gap-1.5 mt-2 ${isChecked ? 'opacity-50' : ''}">${chips}</div>` : ''}
+                  ${e.info ? `<div class="text-[10px] text-textMuted mt-1.5 leading-relaxed">${esc(e.info)}</div>` : ''}
+                </div>
+              </div>
+            </li>`;
+        }).join('');
+        return `
+          ${g.title ? `<div class="text-[10px] font-bold uppercase tracking-wider ${meta.color} mt-3 mb-1">${esc(g.title)}</div>` : ''}
+          <ul>${items}</ul>`;
+      }).join('');
+    }
+
+    // ===== SÉANCE DE COURSE STRUCTURÉE (façon Garmin) =====
+    // étape = { type: 'warmup'|'run'|'recovery'|'rest'|'cooldown', value: "20'" | '400 m', target: 'EF' | "4'05/km", zone: 'ef'|'seuil'|'vma' }
+    // bloc  = { type: 'repeat', times: 8, steps: [étape, ...] }
+    const STEP_TYPES = [
+      ['warmup', 'Échauffement'], ['run', 'Course / effort'], ['recovery', 'Récupération'], ['rest', 'Repos'], ['cooldown', 'Retour au calme']
+    ];
+    const ZONE_STYLE = {
+      ef:    { bar: 'bg-zoneEf', txt: 'text-zoneEf', chip: 'bg-zoneEf/15 text-zoneEf border-zoneEf/30' },
+      seuil: { bar: 'bg-zoneSeuil', txt: 'text-zoneSeuil', chip: 'bg-zoneSeuil/15 text-zoneSeuil border-zoneSeuil/30' },
+      vma:   { bar: 'bg-zoneVma', txt: 'text-zoneVma', chip: 'bg-zoneVma/15 text-zoneVma border-zoneVma/30' },
+      rec:   { bar: 'bg-[#38BDF8]', txt: 'text-[#38BDF8]', chip: 'bg-[#38BDF8]/15 text-[#38BDF8] border-[#38BDF8]/30' },
+      rest:  { bar: 'bg-[#525252]', txt: 'text-textMuted', chip: 'bg-[#262626] text-textMuted border-[#333]' }
+    };
+
+    function cleanDetail(t) {
+      return String(t || '').replace(/^"|"$/g, '').replace(/""/g, '"').replace(/\s+/g, ' ').trim();
+    }
+
+    // Découpe sur un séparateur hors parenthèses
+    function splitTop(str, sep = '+') {
+      const out = [];
+      let depth = 0, cur = '';
+      for (const ch of str) {
+        if (ch === '(') depth++;
+        if (ch === ')') depth = Math.max(0, depth - 1);
+        if (ch === sep && depth === 0) { out.push(cur); cur = ''; } else cur += ch;
+      }
+      out.push(cur);
+      return out.map(t => t.trim()).filter(Boolean);
+    }
+
+    function zoneOf(t) {
+      if (/\bEF\b/.test(t) && !/A\d|sprint|côte|\d'\d\d"?\s*\/km/i.test(t)) return 'ef';
+      if (/sprint|côte|VMA|A10|A5\b|100 ?%|pleine balle|3'[0-4]\d/i.test(t)) return 'vma';
+      if (/A42|A21|seuil|prog|allure|accél|lignes? droites?|4'[0-5]\d|3'5\d|5'[0-3]\d\/km|marathon|semi/i.test(t)) return 'seuil';
+      if (/EF|footing|trot|récup|calme|marche|chill/i.test(t)) return 'ef';
+      return 'seuil';
+    }
+
+    const DUR_RE = /^(\d+(?:[.,]\d+)?\s*(?:km|m(?![a-zé])|h\d*|min|s(?![a-zé])|'\d*|")["']?)\s*(.*)$/i;
+    function valueTarget(t) {
+      t = t.replace(/^[-–,\s]+|[-–,\s]+$/g, '');
+      const bare = t.match(/^(\d{3,5})\s+(?!m\b|km\b|M\b)(.*)$/); // "1500 A10" = 1500 m
+      if (bare) return { value: `${bare[1]} m`, target: bare[2].replace(/^à\s+/i, '').trim() };
+      const m = t.match(DUR_RE);
+      return m ? { value: m[1].trim(), target: m[2].replace(/^à\s+/i, '').trim() } : { value: t, target: '' };
+    }
+
+    function recoveryStep(t) {
+      const c = t.replace(/r[ée]cup(ération)?/ig, '').replace(/\bentre\b/ig, '').replace(/\s+/g, ' ').trim();
+      return Object.assign({ type: 'recovery' }, valueTarget(c));
+    }
+
+    function childStep(t) {
+      if (/r[ée]cup|trot|marche|descente/i.test(t) || (/\bEF\b/.test(t) && !/A\d|\d'\d\d"?\s*\/km|à\s*\d/i.test(t))) return recoveryStep(t);
+      return Object.assign({ type: 'run', zone: zoneOf(t) }, valueTarget(t));
+    }
+
+    // Sépare "effort, récup ..." / "effort, descente trot"
+    const splitRecup = p => p.split(/,\s*(?=r[ée]cup|descente|trot|marche)/i);
+
+    // "8 × (1' A10 + 1' EF)", "8 x 400m A10 (1' EF récup)", "3 (× 2000 m à 4'05 + 2' trot)", "Sprints Côtes 8 × (...)"
+    function tryRepeat(t) {
+      const pre = t.match(/^([^\d(]+?)\s+(\d+\s*[×x]\s*\(.*)$/i); // libellé avant la répétition
+      if (pre) {
+        const r = tryRepeat(pre[2]);
+        if (r) {
+          const first = r[0].steps.find(s => s.type === 'run');
+          if (first) first.target = [pre[1].trim(), first.target].filter(Boolean).join(' · ');
+          return r;
+        }
+      }
+      let m = t.match(/^(\d+)\s*[×x]\s*\((.*)\)\s*(.*)$/i) || t.match(/^(\d+)\s*\(\s*[×x]\s*(.*)\)\s*(.*)$/i);
+      let parts, trailing = '';
+      if (m) {
+        parts = splitTop(m[2]).flatMap(splitRecup);
+        trailing = m[3];
+      } else {
+        m = t.match(/^(\d+)\s*[×x]\s*([^()]+?)\s*(?:\((.*)\))?$/i);
+        if (!m) return null;
+        const ab = m[2].match(/^(\d+["'])\s*\/\s*(\d+["'])\s*(.*)$/); // 30"/30" A5
+        parts = ab ? [`${ab[1]} ${ab[3]}`, `récup ${ab[2]}`] : splitRecup(m[2]);
+        if (m[3]) parts.push('récup ' + m[3]);
+      }
+      const steps = [];
+      for (const p of parts) {
+        const nested = tryRepeat(p);
+        if (nested) steps.push(...nested);
+        else if (p.includes('(') && /[×x]\s*\(/.test(p)) return null; // trop complexe : laissé en texte
+        else steps.push(childStep(p));
+      }
+      const out = [{ type: 'repeat', times: parseInt(m[1], 10), steps }];
+      if (trailing) out.push(recoveryStep(trailing));
+      return out;
+    }
+
+    function parseWorkout(detail) {
+      const txt = cleanDetail(detail);
+      const parts = splitTop(txt);
+      if (!parts.length || /^repos$/i.test(parts[0])) return [];
+      // Parenthèses mal fermées : on garde le texte tel quel dans une seule étape
+      if ((txt.match(/\(/g) || []).length !== (txt.match(/\)/g) || []).length) return [{ type: 'run', zone: zoneOf(txt), value: txt, target: '' }];
+      return parts.flatMap((p, i) => {
+        const rep = tryRepeat(p);
+        if (rep) return rep;
+        const z = zoneOf(p);
+        let type = 'run';
+        if (z === 'ef' && parts.length > 1 && i === 0) type = 'warmup';
+        else if (z === 'ef' && parts.length > 1 && i === parts.length - 1) type = 'cooldown';
+        return [Object.assign({ type, zone: z }, valueTarget(p))];
+      });
+    }
+
+    function stepText(st) {
+      if (st.type === 'repeat') return `${st.times} × (${st.steps.map(stepText).join(' + ')})`;
+      return [st.value, st.target].filter(Boolean).join(' ');
+    }
+    const workoutText = steps => steps.map(stepText).filter(Boolean).join(' + ');
+
+    function stepStyle(st) {
+      if (st.type === 'warmup' || st.type === 'cooldown') return ZONE_STYLE.ef;
+      if (st.type === 'recovery') return ZONE_STYLE.rec;
+      if (st.type === 'rest') return ZONE_STYLE.rest;
+      return ZONE_STYLE[st.zone] || ZONE_STYLE.seuil;
+    }
+
+    function stepLabel(st, inRepeat) {
+      if (st.type === 'run') return inRepeat ? 'Effort' : (st.zone === 'ef' ? 'Course' : 'Corps de séance');
+      return (STEP_TYPES.find(t => t[0] === st.type) || [, ''])[1];
+    }
+
+    function renderStep(st, inRepeat) {
+      if (st.type === 'repeat') {
+        return `
+          <div class="rounded-2xl border border-[#333] bg-[#111] p-2 space-y-1.5">
+            <div class="flex items-center gap-1.5 text-[11px] font-bold text-white px-1 py-0.5">
+              <i data-lucide="repeat" class="w-3.5 h-3.5 text-brandOrange"></i> Répéter ${esc(st.times)} ×
+            </div>
+            ${st.steps.map(c => renderStep(c, true)).join('')}
+          </div>`;
+      }
+      const z = stepStyle(st);
+      return `
+        <div class="flex rounded-xl overflow-hidden bg-[#0A0A0A] border border-[#262626]">
+          <div class="w-1.5 ${z.bar} shrink-0"></div>
+          <div class="flex-1 min-w-0 px-3 py-2 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[9px] font-bold uppercase tracking-wider ${z.txt}">${stepLabel(st, inRepeat)}</div>
+              <div class="${inRepeat ? 'text-sm' : 'text-base'} font-bold text-white leading-snug">${esc(st.value)}</div>
+            </div>
+            ${st.target ? `<span class="shrink-0 max-w-[55%] text-right px-2 py-1 rounded-lg border text-[11px] font-bold ${z.chip}">${esc(st.target)}</span>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function renderWorkout(s) {
+      const steps = s.steps || parseWorkout(s.detail);
+      if (!steps.length) return s.detail ? `<p class="text-base font-bold text-white my-4">${esc(cleanDetail(s.detail))}</p>` : '';
+      return `<div class="my-4 space-y-1.5">${steps.map(st => renderStep(st, false)).join('')}</div>`;
+    }
+
+    // --- Éditeur d'étapes ---
+    const getPath = path => path.split('.').reduce((o, k) => o[k], ed.s);
+    function stepAdd(path, kind) {
+      const arr = getPath(path);
+      if (kind === 'repeat') arr.push({ type: 'repeat', times: 4, steps: [{ type: 'run', zone: 'seuil', value: '', target: '' }, { type: 'recovery', value: '', target: '' }] });
+      else arr.push({ type: kind, zone: 'seuil', value: '', target: '' });
+      renderEditor();
+    }
+    function stepDel(path, i) { getPath(path).splice(i, 1); renderEditor(); }
+    function stepMove(path, i, d) {
+      const a = getPath(path), j = i + d;
+      if (j < 0 || j >= a.length) return;
+      [a[i], a[j]] = [a[j], a[i]];
+      renderEditor();
+    }
+    function stepSetType(path, value) { edSet(path, value); renderEditor(); }
+    function importWorkoutText() {
+      const t = document.getElementById('ed-import').value;
+      if (!t.trim()) return;
+      ed.s.steps = parseWorkout(t);
+      renderEditor();
+    }
+
+    function renderStepsEditor(steps, path, inRepeat) {
+      const field = (p, val, ph) => `<input value="${esc(val)}" placeholder="${esc(ph)}" oninput="edSet('${p}', this.value)" class="bg-[#0A0A0A] border border-[#262626] rounded-lg px-2 py-1.5 text-xs text-white outline-none focus:border-brandOrange w-full">`;
+      const sel = (p, val, opts, onch) => `<select onchange="${onch}('${p}', this.value)" class="bg-[#0A0A0A] border border-[#262626] rounded-lg px-2 py-1.5 text-xs text-white outline-none w-full">${opts.map(([v, l]) => `<option value="${v}" ${v === val ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+      const tools = (i) => `
+        <button onclick="stepMove('${path}', ${i}, -1)" class="text-textMuted p-1"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+        <button onclick="stepMove('${path}', ${i}, 1)" class="text-textMuted p-1"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+        <button onclick="stepDel('${path}', ${i})" class="text-zoneVma p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
+
+      const rows = steps.map((st, i) => {
+        const p = `${path}.${i}`;
+        if (st.type === 'repeat') {
+          return `
+            <div class="rounded-2xl border border-brandOrange/40 bg-[#111] p-2.5">
+              <div class="flex items-center gap-2">
+                <i data-lucide="repeat" class="w-4 h-4 text-brandOrange shrink-0"></i>
+                <span class="text-xs font-bold text-white">Répéter</span>
+                <input type="number" inputmode="numeric" min="1" value="${esc(st.times)}" oninput="edSet('${p}.times', parseInt(this.value, 10) || 1)" class="w-14 bg-[#0A0A0A] border border-[#262626] rounded-lg px-2 py-1.5 text-xs text-white outline-none">
+                <span class="text-xs font-bold text-white flex-1">fois</span>
+                ${tools(i)}
+              </div>
+              <div class="mt-2 space-y-2 pl-2 border-l-2 border-brandOrange/30">
+                ${renderStepsEditor(st.steps, `${p}.steps`, true)}
+              </div>
+            </div>`;
+        }
+        const z = stepStyle(st);
+        return `
+          <div class="flex rounded-xl overflow-hidden border border-[#262626] bg-[#0A0A0A]">
+            <div class="w-1.5 ${z.bar} shrink-0"></div>
+            <div class="flex-1 min-w-0 p-2 space-y-1.5">
+              <div class="flex items-center gap-1">
+                <div class="flex-1 min-w-0">${sel(`${p}.type`, st.type, STEP_TYPES, 'stepSetType')}</div>
+                ${tools(i)}
+              </div>
+              ${st.type === 'run' ? sel(`${p}.zone`, st.zone || 'seuil', [['ef', 'Intensité : facile (vert)'], ['seuil', 'Intensité : allure / seuil (orange)'], ['vma', 'Intensité : VMA / sprint (rouge)']], 'stepSetType') : ''}
+              <div class="grid grid-cols-2 gap-1.5">
+                ${field(`${p}.value`, st.value, "Durée / distance (ex : 1000 m, 20')")}
+                ${field(`${p}.target`, st.target, "Allure / cible (ex : A42, 4'05/km)")}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      return `
+        ${rows}
+        <div class="flex gap-2">
+          <button onclick="stepAdd('${path}', 'run')" class="flex-1 py-2 rounded-lg border border-dashed border-[#333] text-[11px] font-bold text-zoneEf">+ Étape</button>
+          ${inRepeat ? '' : `<button onclick="stepAdd('${path}', 'repeat')" class="flex-1 py-2 rounded-lg border border-dashed border-[#333] text-[11px] font-bold text-brandOrange">+ Répétition</button>`}
+        </div>`;
+    }
+
+    function renderSessionCard(s, dayName, weekIdx) {
+      const meta = KIND_META[s.kind];
+      const base = `W${weekIdx}_${dayName}`;
+      const done = !!state.checks[`${base}_${s.key}`];
+      const savedNote = state.notes[`${base}_${s.key}`];
+      const note = savedNote || ''; // la consigne du plan est déjà affichée au-dessus : pas de pré-remplissage
+
+      let body = '';
+      if (s.kind === 'run') {
+        const kmVal = state.km[kmKey(weekIdx, dayName, s)] || '';
+        body = `
+          <span class="px-2 py-0.5 text-[10px] rounded-full font-bold uppercase ${getBadgeClass(s.type || '')}">${esc(s.type)}</span>
+          ${renderWorkout(s)}
+          ${s.note ? `<div class="mb-3 flex items-start gap-2 text-xs text-textMuted bg-[#0A0A0A] border border-[#262626] rounded-xl px-3 py-2.5"><i data-lucide="lightbulb" class="w-3.5 h-3.5 text-[#EAB308] shrink-0 mt-px"></i><span>${esc(s.note)}</span></div>` : ''}
+          <div class="flex items-center justify-between mb-1 bg-[#0A0A0A] rounded-xl p-3 border border-[#262626]">
+            <div class="flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-brandOrange"></i>
+              <span class="text-xs font-bold text-textMuted">Distance réalisée</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <input type="number" inputmode="decimal" value="${esc(kmVal)}" step="0.01"
+                class="bg-transparent text-white font-bold text-right w-16 outline-none border-b border-cardBorder focus:border-brandOrange pb-1"
+                onchange="saveKm('${dayName}', ${weekIdx}, '${s.key}', this.value)">
+              <span class="text-xs font-bold text-textMuted">km</span>
+            </div>
+          </div>`;
+      } else {
+        const exec = (s.exec || '').split('|').map(t => t.trim()).filter(Boolean);
+        body = `
+          ${exec.length ? `<div class="flex flex-wrap gap-1.5 mb-2">${exec.map(t => `<div class="bg-[#1A1A1A] border border-[#2A2A2A] px-2 py-1 rounded-md text-[10px] text-[#D4D4D8] flex items-center gap-1.5"><i data-lucide="info" class="w-3 h-3 ${meta.color}"></i> ${esc(t)}</div>`).join('')}</div>` : ''}
+          ${s.note ? `<div class="mb-2 bg-brandOrange/10 border border-brandOrange/30 rounded-xl p-3 text-xs text-brandOrange font-medium">${esc(s.note)}</div>` : ''}
+          ${sessionExos(s).length ? renderExoList(s, dayName, weekIdx) : '<p class="text-xs text-textMuted">Aucun exercice. Touche le crayon pour en ajouter.</p>'}`;
+      }
+
+      return `
+        <div class="bg-cardBg border border-cardBorder rounded-2xl p-5 mb-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <div class="flex items-center gap-2 ${meta.color} font-bold text-sm min-w-0">
+              <i data-lucide="${meta.icon}" class="w-4 h-4 shrink-0"></i> <span class="leading-snug">${esc(sessionLabel(s))}</span>
+              ${s.custom ? '<span class="text-[9px] text-textMuted border border-[#333] rounded-full px-1.5 py-0.5 uppercase shrink-0">ajoutée</span>' : ''}
+            </div>
+            <button onclick="openEditor('${dayName}', ${weekIdx}, '${s.key}')" class="text-textMuted hover:text-white transition-colors p-1 shrink-0" title="Modifier">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+          </div>
+          ${body}
+          <div class="border-t border-[#262626] pt-4 mt-3 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-sm ${done ? 'text-brandSuccess font-bold' : 'text-textMuted'}">
+              <i data-lucide="${done ? 'check-circle-2' : 'circle'}" class="w-5 h-5 ${done ? 'animate-pop' : ''}"></i>
+              ${done ? 'Séance validée' : 'Valider la séance'}
+            </div>
+            <button onclick="toggleCheck('${dayName}', '${s.key}', ${weekIdx})" class="text-[10px] uppercase tracking-wider font-bold ${done ? 'text-textMuted' : meta.color}">
+              ${done ? 'Annuler' : 'Valider'}
+            </button>
+          </div>
+          <div class="mt-4 border-t border-[#262626] pt-4">
+            <textarea placeholder="Ajouter une note perso (ressenti, fatigue, météo...)"
+              onchange="saveNote('${dayName}', '${s.key}', ${weekIdx}, this.value)"
+              class="bg-transparent text-xs text-white outline-none w-full placeholder-[#525252] resize-none overflow-hidden min-h-[20px] py-1 whitespace-pre-wrap"
+              oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'">${esc(note)}</textarea>
+          </div>
+        </div>`;
+    }
+
+    let addMenuOpen = false;
+
     function renderSeance(dayName, weekIdx) {
-      const week = state.WEEKS_DATA[weekIdx];
-      const day = week.days[dayName];
-      const muscu = state.MUSCU_DATA[dayName];
-
-      const checks = state.checks || {};
-      const kmState = state.km || {};
-      const notes = state.notes || {};
-
-      const runDone = !!checks[`W${weekIdx}_${dayName}_run`];
-      const muscuDone = !!checks[`W${weekIdx}_${dayName}_muscu`];
-      const mobDone = !!checks[`W${weekIdx}_${dayName}_mob`];
-      const plioDone = !!checks[`W${weekIdx}_${dayName}_plio`];
-      const kmValue = kmState[`W${weekIdx}_${dayName}`] || '';
-
-      const savedRunNote = notes[`W${weekIdx}_${dayName}_run`];
-      const runNote = (savedRunNote !== undefined ? savedRunNote : (day.note || '')).replace(/"/g, '&quot;');
-      const muscuNote = (notes[`W${weekIdx}_${dayName}_muscu`] || '').replace(/"/g, '&quot;');
-      const mobNote = (notes[`W${weekIdx}_${dayName}_mob`] || '').replace(/"/g, '&quot;');
-
+      const base = `W${weekIdx}_${dayName}`;
+      const sessions = getDaySessions(state, weekIdx, dayName);
       document.getElementById('seance-header-title').innerText = `${dayName} ${dateLabel(weekIdx, dayName)}`;
 
       let content = `
-        <div class="mb-4">
-          <span class="px-3 py-1 text-[10px] rounded-full font-bold uppercase ${getBadgeClass(day.type)} border inline-flex items-center gap-1.5">
-            <div class="w-1.5 h-1.5 rounded-full ${day.type.includes('EF') ? 'bg-zoneEf' : 'bg-zoneSeuil'}"></div>
-            ${day.type}
-          </span>
-          <div class="flex items-center gap-3 text-[10px] text-textMuted mt-4 uppercase tracking-wider font-bold">
-            ${!day.type.includes('Repos') ? `<span class="flex items-center gap-1 ${runDone ? 'text-zoneEf' : ''}"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Course</span>` : ''}
-            ${muscu.muscle !== "Repos" ? `<span class="flex items-center gap-1 ${muscuDone ? 'text-zoneEf' : ''}"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Muscu</span>` : ''}
-            ${(muscu.plio_exos && muscu.plio_exos.length > 0) ? `<span class="flex items-center gap-1 ${plioDone ? 'text-zoneEf' : ''}"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Plio</span>` : ''}
-            ${(muscu.mob_exos && muscu.mob_exos.length > 0) ? `<span class="flex items-center gap-1 ${mobDone ? 'text-zoneEf' : ''}"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Mobilité</span>` : ''}
-          </div>
-        </div>
-      `;
+        <div class="mb-4 flex flex-wrap items-center gap-3 text-[10px] text-textMuted uppercase tracking-wider font-bold">
+          ${sessions.map(s => `<span class="flex items-center gap-1 ${state.checks[`${base}_${s.key}`] ? 'text-zoneEf' : ''}"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ${s.kind === 'run' ? 'Course' : (s.key === 'plio' ? 'Plio' : (s.kind === 'muscu' ? 'Muscu' : 'Mobilité'))}</span>`).join('')}
+        </div>`;
 
-      // BLOC COURSE
-      if (!day.type.includes('Repos')) {
-        content += `
-          <div class="bg-cardBg border border-cardBorder rounded-2xl p-5 mb-4 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2 text-zoneEf font-bold text-sm">
-                <i data-lucide="footprints" class="w-4 h-4"></i> Séance course
-              </div>
-              <button onclick="editSessionDetail('${dayName}', ${weekIdx})" class="text-textMuted hover:text-white transition-colors p-1">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
-              </button>
-            </div>
-            <p class="text-sm font-medium text-white mb-3 leading-relaxed">${state.custom_details[`W${weekIdx}_${dayName}_detail`] || day.detail}</p>
-            ${day.note ? `
-            <div class="mb-4 bg-brandSuccess/10 border border-brandSuccess/30 rounded-xl p-3 text-sm text-brandSuccess font-medium">
-               ${day.note}
-            </div>` : ''}
-
-            <div class="flex items-center justify-between mb-4 bg-[#0A0A0A] rounded-xl p-3 border border-[#262626]">
-              <div class="flex items-center gap-2">
-                <i data-lucide="map-pin" class="w-4 h-4 text-brandOrange"></i>
-                <span class="text-xs font-bold text-textMuted">Distance réalisée</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <input type="number" id="km-input" value="${kmValue}" step="0.1"
-                  class="bg-transparent text-white font-bold text-right w-16 outline-none border-b border-cardBorder focus:border-brandOrange pb-1"
-                  onchange="saveKm('${dayName}', ${weekIdx}, this.value)">
-                <span class="text-xs font-bold text-textMuted">km</span>
-              </div>
-            </div>
-
-            <div class="border-t border-[#262626] pt-4 flex items-center justify-between">
-              <div class="flex items-center gap-2 text-sm ${runDone ? 'text-brandSuccess font-bold' : 'text-textMuted'}">
-                <i data-lucide="${runDone ? 'check-circle-2' : 'circle'}" class="w-5 h-5 ${runDone ? 'animate-pop' : ''}"></i>
-                ${runDone ? 'Course validée' : 'Valider la course'}
-              </div>
-              <button onclick="toggleCheck('${dayName}', 'run', ${weekIdx})" class="text-[10px] uppercase tracking-wider font-bold ${runDone ? 'text-textMuted' : 'text-brandOrange'}">
-                 ${runDone ? 'ANNULER' : 'VALIDER'}
-              </button>
-            </div>
-            
-            <div class="mt-4 border-t border-[#262626] pt-4">
-               <textarea placeholder="Ajouter une note perso (ressenti, météo...)"
-                  onchange="saveNote('${dayName}', 'run', ${weekIdx}, this.value)"
-                  class="bg-transparent text-xs text-white outline-none w-full placeholder-[#525252] resize-none overflow-hidden min-h-[20px] py-1 whitespace-pre-wrap"
-                  oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'">${runNote}</textarea>
-            </div>
-          </div>
-        `;
-      }
-
-      // SI JOURNÉE DE REPOS COMPLET
-      if (day.type.includes('Repos') && muscu.muscle === "Repos" && (!muscu.mob_exos || muscu.mob_exos.length === 0)) {
+      if (sessions.length === 0) {
         content += `
           <div class="bg-cardBg border border-cardBorder rounded-2xl p-8 mb-4 text-center">
             <i data-lucide="coffee" class="w-8 h-8 text-textMuted mx-auto mb-3"></i>
             <h3 class="text-white font-bold mb-1">Journée de repos</h3>
             <p class="text-xs text-textMuted">Profites-en pour bien récupérer !</p>
-          </div>
-        `;
+          </div>`;
       }
 
-      // BLOC MUSCU
-      if (muscu.muscle !== "Repos") {
-        const customMuscuKey = `W${weekIdx}_${dayName}_muscu_detail`;
-        let muscuExos = muscu.exos;
-        if (state.custom_details[customMuscuKey]) {
-          muscuExos = state.custom_details[customMuscuKey].split('/').map(s => s.trim()).filter(s => s);
-        }
+      content += sessions.map(s => renderSessionCard(s, dayName, weekIdx)).join('');
 
-        content += `
-          <div class="bg-cardBg border border-cardBorder rounded-2xl p-5 mb-4 shadow-sm">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 text-brandOrange font-bold text-sm">
-                  <i data-lucide="dumbbell" class="w-4 h-4"></i> Musculation — ${muscu.muscle}
-                </div>
-                <div class="flex flex-wrap gap-1.5 mt-2.5 items-center">
-                  ${(state.custom_details[`W${weekIdx}_${dayName}_muscu_exec`] || muscu.exec || '').split('|').map(item => {
-          const txt = item.trim();
-          if (!txt) return '';
-          let icon = '<i data-lucide="info" class="w-3 h-3 text-brandOrange"></i>';
-          if (txt.toLowerCase().includes('série')) icon = '<i data-lucide="layers" class="w-3 h-3 text-brandOrange"></i>';
-          else if (txt.toLowerCase().includes('rep')) icon = '<i data-lucide="rotate-cw" class="w-3 h-3 text-brandOrange"></i>';
-          else if (txt.toLowerCase().includes('entre')) icon = '<i data-lucide="timer" class="w-3 h-3 text-brandOrange"></i>';
-          else if (txt.toLowerCase().includes('rapide') || txt.toLowerCase().includes('descente')) icon = '<i data-lucide="activity" class="w-3 h-3 text-brandOrange"></i>';
-          return `
-                     <div class="bg-[#1A1A1A] border border-[#2A2A2A] px-2 py-1 rounded-md text-[10px] text-[#D4D4D8] flex items-center gap-1.5 whitespace-nowrap shadow-sm">
-                       ${icon} ${txt}
-                     </div>
-                     `;
-        }).join('')}
-                  <button onclick="editMuscuExec('${dayName}', ${weekIdx})" class="text-[#525252] hover:text-brandOrange transition-colors ml-1" title="Modifier l'exécution">
-                    <i data-lucide="pencil" class="w-3 h-3"></i>
-                  </button>
-                </div>
-              </div>
-              <button onclick="editMuscuDetail('${dayName}', ${weekIdx})" class="text-textMuted hover:text-white transition-colors p-1 self-start ml-2">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
-              </button>
-            </div>
-            <ul class="space-y-3 mb-4">
-              ${muscuExos.map((exo, idx) => {
-                const isChecked = !!checks[`W${weekIdx}_${dayName}_muscu_exo_${idx}`];
-                return `
-                <li class="flex items-center text-xs text-[#D4D4D8] cursor-pointer" onclick="toggleExoCheck('${dayName}', 'muscu', ${weekIdx}, ${idx})">
-                  <div class="w-4 h-4 rounded border ${isChecked ? 'bg-brandOrange border-brandOrange text-black' : 'border-[#525252]'} flex items-center justify-center mr-3 shrink-0">
-                    ${isChecked ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
-                  </div>
-                  <span class="${isChecked ? 'line-through text-textMuted' : ''}">${exo}</span>
-                </li>
-              `}).join('')}
-            </ul>
-            
-            <div class="border-t border-[#262626] pt-4 flex items-center justify-between">
-              <div class="flex items-center gap-2 text-sm ${muscuDone ? 'text-brandSuccess font-bold' : 'text-textMuted'}">
-                <i data-lucide="${muscuDone ? 'check-circle-2' : 'circle'}" class="w-5 h-5 ${muscuDone ? 'animate-pop' : ''}"></i>
-                ${muscuDone ? 'Muscu validée' : 'Valider la muscu'}
-              </div>
-              <button onclick="toggleCheck('${dayName}', 'muscu', ${weekIdx})" class="text-[10px] uppercase tracking-wider font-bold ${muscuDone ? 'text-textMuted' : 'text-brandOrange'}">
-                 ${muscuDone ? 'Annuler' : 'Valider'}
-              </button>
-            </div>
-            
-            <div class="mt-4 border-t border-[#262626] pt-4">
-               <textarea placeholder="Ajouter une note perso (ressenti, fatigue...)"
-                  onchange="saveNote('${dayName}', 'muscu', ${weekIdx}, this.value)"
-                  class="bg-transparent text-xs text-white outline-none w-full placeholder-[#525252] resize-none overflow-hidden min-h-[20px] py-1 whitespace-pre-wrap"
-                  oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'">${muscuNote}</textarea>
-            </div>
+      // Ajouter un entraînement
+      content += addMenuOpen ? `
+        <div class="bg-cardBg border border-dashed border-[#333] rounded-2xl p-4 mb-4">
+          <div class="text-xs text-textMuted font-bold mb-3">Quel type d'entraînement ?</div>
+          <div class="grid grid-cols-3 gap-2">
+            ${['run', 'muscu', 'mob'].map(k => `
+              <button onclick="addSession('${dayName}', ${weekIdx}, '${k}')" class="flex flex-col items-center gap-1.5 py-3 rounded-xl border border-[#262626] bg-[#0A0A0A] ${KIND_META[k].color}">
+                <i data-lucide="${KIND_META[k].icon}" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold">${KIND_META[k].label}</span>
+              </button>`).join('')}
           </div>
-        `;
-      }
+          <button onclick="addMenuOpen = false; renderSeance('${dayName}', ${weekIdx})" class="w-full text-center text-[11px] text-textMuted mt-3">Annuler</button>
+        </div>` : `
+        <button onclick="addMenuOpen = true; renderSeance('${dayName}', ${weekIdx})" class="w-full flex items-center justify-center gap-2 py-3 mb-4 rounded-2xl border border-dashed border-[#333] text-sm font-bold text-textMuted hover:text-white">
+          <i data-lucide="plus" class="w-4 h-4"></i> Ajouter un entraînement
+        </button>`;
 
-      // BLOC PLIOMETRIE
-      if (muscu.plio_exos && muscu.plio_exos.length > 0) {
-        const plioDone = !!checks[`W${weekIdx}_${dayName}_plio`];
-        const plioNote = (notes[`W${weekIdx}_${dayName}_plio`] || '').replace(/"/g, '&quot;');
-        
-        let plioHtml = muscu.plio_exos.map((item, idx) => {
-          const isChecked = !!checks[`W${weekIdx}_${dayName}_plio_exo_${idx}`];
-          let badges = '';
-          if (item.sets && item.sets.length > 0) {
-            badges += `
-              <div class="bg-[#1A1A1A] border border-[#2A2A2A] px-2 py-1 rounded-md text-[10px] text-[#D4D4D8] flex items-center gap-1.5 whitespace-nowrap shadow-sm">
-                 <i data-lucide="layers" class="w-3 h-3 text-brandOrange"></i> ${item.sets.length} séries
-              </div>
-              <div class="bg-[#1A1A1A] border border-[#2A2A2A] px-2 py-1 rounded-md text-[10px] text-[#D4D4D8] flex items-center gap-1.5 whitespace-nowrap shadow-sm">
-                 <i data-lucide="rotate-cw" class="w-3 h-3 text-brandOrange"></i> ${item.sets.join(' / ')}
-              </div>
-            `;
-          }
-          if (item.recup) {
-            badges += `
-              <div class="bg-[#1A1A1A] border border-[#2A2A2A] px-2 py-1 rounded-md text-[10px] text-[#D4D4D8] flex items-center gap-1.5 whitespace-nowrap shadow-sm">
-                 <i data-lucide="timer" class="w-3 h-3 text-brandOrange"></i> ${item.recup} récup
-              </div>
-            `;
-          }
-
-          return `
-            <li class="flex flex-col text-xs text-[#D4D4D8] mb-3">
-              <div class="flex items-center gap-2 mb-2 cursor-pointer" onclick="toggleExoCheck('${dayName}', 'plio', ${weekIdx}, ${idx})">
-                <div class="w-4 h-4 rounded border ${isChecked ? 'bg-brandOrange border-brandOrange text-black' : 'border-[#525252]'} flex items-center justify-center shrink-0">
-                  ${isChecked ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
-                </div>
-                <span class="${isChecked ? 'line-through text-textMuted' : ''}">${item.name}</span>
-              </div>
-              <div class="flex flex-wrap gap-1.5 pl-6 ${isChecked ? 'opacity-50' : ''}">
-                ${badges}
-              </div>
-            </li>
-          `;
-        }).join('');
-
-        content += `
-          <div class="bg-cardBg border border-cardBorder rounded-2xl p-5 mb-4 shadow-sm">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 text-brandOrange font-bold text-sm">
-                  <i data-lucide="dumbbell" class="w-4 h-4"></i> Musculation — Pliométrie
-                </div>
-              </div>
-            </div>
-            <ul class="space-y-3 mb-4">
-              ${plioHtml}
-            </ul>
-            
-            <div class="border-t border-[#262626] pt-4 flex items-center justify-between">
-              <div class="flex items-center gap-2 text-sm ${plioDone ? 'text-brandSuccess font-bold' : 'text-textMuted'}">
-                <i data-lucide="${plioDone ? 'check-circle-2' : 'circle'}" class="w-5 h-5 ${plioDone ? 'animate-pop' : ''}"></i>
-                ${plioDone ? 'Plio validée' : 'Valider la plio'}
-              </div>
-              <button onclick="toggleCheck('${dayName}', 'plio', ${weekIdx})" class="text-[10px] uppercase tracking-wider font-bold ${plioDone ? 'text-textMuted' : 'text-brandOrange'}">
-                 ${plioDone ? 'Annuler' : 'Valider'}
-              </button>
-            </div>
-            
-            <div class="mt-4 border-t border-[#262626] pt-4">
-               <textarea placeholder="Ajouter une note perso (ressenti, fatigue...)"
-                  onchange="saveNote('${dayName}', 'plio', ${weekIdx}, this.value)"
-                  class="bg-transparent text-xs text-white outline-none w-full placeholder-[#525252] resize-none overflow-hidden min-h-[20px] py-1 whitespace-pre-wrap"
-                  oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'">${plioNote}</textarea>
-            </div>
-          </div>
-        `;
-      }
-
-      // BLOC MOBILITÉ
-      if (muscu.mob_exos && muscu.mob_exos.length > 0) {
-        const customMobKey = `W${weekIdx}_${dayName}_mob_detail`;
-        let mobHtml = '';
-        if (state.custom_details[customMobKey]) {
-          const mobExos = state.custom_details[customMobKey].split('/').map(s => s.trim()).filter(s => s);
-          mobHtml = mobExos.map((exo, idx) => {
-            const isChecked = !!checks[`W${weekIdx}_${dayName}_mob_exo_${idx}`];
-            return `
-                <li class="flex items-center text-xs text-white cursor-pointer" onclick="toggleExoCheck('${dayName}', 'mob', ${weekIdx}, ${idx})">
-                  <div class="w-4 h-4 rounded border ${isChecked ? 'bg-[#3B82F6] border-[#3B82F6] text-black' : 'border-[#525252]'} flex items-center justify-center mr-3 shrink-0">
-                    ${isChecked ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
-                  </div>
-                  <span class="${isChecked ? 'line-through text-textMuted' : ''}">${exo}</span>
-                </li>
-              `}).join('');
-        } else {
-          mobHtml = muscu.mob_exos.map((item, idx) => {
-            const isChecked = !!checks[`W${weekIdx}_${dayName}_mob_exo_${idx}`];
-            return `
-                <li class="flex items-center justify-between text-xs text-white cursor-pointer" onclick="toggleExoCheck('${dayName}', 'mob', ${weekIdx}, ${idx})">
-                  <div class="flex items-center">
-                    <div class="w-4 h-4 rounded border ${isChecked ? 'bg-[#3B82F6] border-[#3B82F6] text-black' : 'border-[#525252]'} flex items-center justify-center mr-3 shrink-0">
-                      ${isChecked ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
-                    </div>
-                    <span class="${isChecked ? 'line-through text-textMuted' : ''}">${item.exo}</span>
-                  </div>
-                  <span class="text-textMuted ml-4 text-right shrink-0 ${isChecked ? 'line-through' : ''}">${item.rep}</span>
-                </li>
-              `}).join('');
-        }
-
-        content += `
-          <div class="bg-cardBg border border-cardBorder rounded-2xl p-5 mb-4 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2 text-[#3B82F6] font-bold text-sm">
-                <i data-lucide="activity" class="w-4 h-4"></i> Mobilité / Récupération
-              </div>
-              <button onclick="editMobDetail('${dayName}', ${weekIdx})" class="text-textMuted hover:text-white transition-colors p-1">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
-              </button>
-            </div>
-            
-            <ul class="space-y-3 mb-4">
-              ${mobHtml}
-            </ul>
-            
-            <div class="border-t border-[#262626] pt-4 flex items-center justify-between">
-              <div class="flex items-center gap-2 text-sm ${mobDone ? 'text-brandSuccess font-bold' : 'text-textMuted'}">
-                <i data-lucide="${mobDone ? 'check-circle-2' : 'circle'}" class="w-5 h-5 ${mobDone ? 'animate-pop' : ''}"></i>
-                ${mobDone ? 'Mobilité validée' : 'Valider mobilité'}
-              </div>
-              <button onclick="toggleCheck('${dayName}', 'mob', ${weekIdx})" class="text-[10px] uppercase tracking-wider font-bold ${mobDone ? 'text-textMuted' : 'text-[#3B82F6]'}">
-                 ${mobDone ? 'Annuler' : 'Valider'}
-              </button>
-            </div>
-
-            <div class="mt-4 border-t border-[#262626] pt-4">
-               <textarea placeholder="Ajouter une note perso (ressenti, fatigue...)"
-                  onchange="saveNote('${dayName}', 'mob', ${weekIdx}, this.value)"
-                  class="bg-transparent text-xs text-white outline-none w-full placeholder-[#525252] resize-none overflow-hidden min-h-[20px] py-1 whitespace-pre-wrap"
-                  oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'">${mobNote}</textarea>
-            </div>
-          </div>
-        `;
+      const modified = Object.keys(state.hidden_sessions).concat(Object.keys(state.session_overrides)).some(k => k.startsWith(base + '_'));
+      if (modified) {
+        content += `<button onclick="resetDay('${dayName}', ${weekIdx})" class="w-full text-center text-[11px] text-textMuted underline mb-4">Rétablir les séances prévues au plan pour ce jour</button>`;
       }
 
       document.getElementById('seance-content').innerHTML = content;
       lucide.createIcons();
     }
 
+    function resetDay(dayName, weekIdx) {
+      if (!confirm('Rétablir les séances prévues au plan pour ce jour ? Tes modifications et suppressions de séances prévues seront annulées (les séances ajoutées sont gardées).')) return;
+      const prefix = `W${weekIdx}_${dayName}_`;
+      [state.hidden_sessions, state.session_overrides].forEach(obj => {
+        Object.keys(obj).filter(k => k.startsWith(prefix)).forEach(k => delete obj[k]);
+      });
+      save();
+    }
+
+    // --- ÉDITEUR DE SÉANCE ---
+    let ed = null; // { dayName, weekIdx, key, isNew, s }
+
+    function blankExo() { return { name: '', sets: '', reps: '', load: '', rest: '', tempo: '', rir: '' }; }
+
+    function addSession(dayName, weekIdx, kind) {
+      addMenuOpen = false;
+      const s = kind === 'run'
+        ? { kind, type: 'EF', detail: '', note: '', steps: [
+            { type: 'warmup', zone: 'ef', value: "20'", target: 'EF' },
+            { type: 'run', zone: 'seuil', value: '', target: '' },
+            { type: 'cooldown', zone: 'ef', value: "10'", target: 'EF' }] }
+        : { kind, title: '', exec: '', note: '', groups: [{ title: '', exos: [blankExo()] }] };
+      s.key = 'x' + Date.now().toString(36);
+      ed = { dayName, weekIdx, key: s.key, isNew: true, s };
+      renderEditor();
+    }
+
+    function openEditor(dayName, weekIdx, key) {
+      const s = getDaySessions(state, weekIdx, dayName).find(x => x.key === key);
+      if (!s) return;
+      const copy = JSON.parse(JSON.stringify(s));
+      delete copy.custom;
+      if (copy.kind === 'run') copy.steps = copy.steps || parseWorkout(copy.detail);
+      if (copy.kind !== 'run') {
+        copy.groups = copy.groups && copy.groups.length ? copy.groups : [{ title: '', exos: [] }];
+        let flat = 0; // position d'origine, pour reporter les cases déjà cochées sur l'identifiant de l'exercice
+        copy.groups.forEach(g => { g.exos = (g.exos || []).map(e => Object.assign(blankExo(), e, e.id ? {} : { _idx: flat++ })); });
+      }
+      ed = { dayName, weekIdx, key, isNew: false, custom: !!s.custom, s: copy };
+      renderEditor();
+    }
+
+    function edSet(path, value) {
+      const parts = path.split('.');
+      let o = ed.s;
+      for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]];
+      o[parts[parts.length - 1]] = value;
+    }
+    function edAddExo(gi) { ed.s.groups[gi].exos.push(blankExo()); renderEditor(); }
+    function edDelExo(gi, ei) { ed.s.groups[gi].exos.splice(ei, 1); renderEditor(); }
+    function edMoveExo(gi, ei, d) {
+      const a = ed.s.groups[gi].exos, j = ei + d;
+      if (j < 0 || j >= a.length) return;
+      [a[ei], a[j]] = [a[j], a[ei]];
+      renderEditor();
+    }
+    function edAddGroup() { ed.s.groups.push({ title: '', exos: [blankExo()] }); renderEditor(); }
+    function edDelGroup(gi) { ed.s.groups.splice(gi, 1); renderEditor(); }
+
+    function renderEditor() {
+      const s = ed.s;
+      const meta = KIND_META[s.kind];
+      const inp = (path, val, ph, cls = '') => `<input value="${esc(val)}" placeholder="${esc(ph)}" oninput="edSet('${path}', this.value)" class="bg-[#0A0A0A] border border-[#262626] rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-brandOrange w-full ${cls}">`;
+      const area = (path, val, ph) => `<textarea placeholder="${esc(ph)}" oninput="edSet('${path}', this.value)" rows="3" class="bg-[#0A0A0A] border border-[#262626] rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-brandOrange w-full">${esc(val)}</textarea>`;
+      const lbl = t => `<div class="text-[10px] text-textMuted font-bold uppercase tracking-wider mb-1 mt-3">${t}</div>`;
+
+      let html = '';
+      if (s.kind === 'run') {
+        const types = RUN_TYPES.includes(s.type) ? RUN_TYPES : [s.type, ...RUN_TYPES];
+        html += lbl('Type de séance') + `
+          <select onchange="edSet('type', this.value)" class="bg-[#0A0A0A] border border-[#262626] rounded-lg px-2.5 py-2 text-xs text-white outline-none w-full">
+            ${types.map(t => `<option ${t === s.type ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+          </select>`;
+        html += lbl('Étapes de la séance') + `<div class="space-y-2">${renderStepsEditor(s.steps, 'steps', false)}</div>`;
+        html += `
+          <details class="mt-3">
+            <summary class="text-[11px] text-textMuted cursor-pointer">Écrire la séance en texte et la convertir en étapes</summary>
+            <textarea id="ed-import" rows="2" placeholder="Ex : 20' EF + 6 × (1000 m A10 + 1'30 récup) + 10' EF" class="mt-2 bg-[#0A0A0A] border border-[#262626] rounded-lg px-2.5 py-2 text-xs text-white outline-none w-full">${esc(workoutText(s.steps))}</textarea>
+            <button onclick="importWorkoutText()" class="mt-1 w-full py-2 rounded-lg bg-[#262626] text-[11px] font-bold text-white">Convertir en étapes (remplace les étapes ci-dessus)</button>
+          </details>`;
+        html += lbl('Consigne (optionnel)') + area('note', s.note, 'Ex : manger + boire, BCAA');
+      } else {
+        html += lbl('Nom de la séance') + inp('title', s.title, s.kind === 'muscu' ? 'Ex : Jambes, Haut du corps...' : 'Ex : Mobilité hanches');
+        html += lbl('Consignes générales (séparées par |, optionnel)') + inp('exec', s.exec, "Ex : 3 séries | 1'30 entre séries");
+        html += lbl('Consigne (optionnel)') + inp('note', s.note, 'Ex : Zéro fatigue avant la SL');
+        s.groups.forEach((g, gi) => {
+          html += `
+            <div class="mt-4 bg-cardBg border border-cardBorder rounded-2xl p-3">
+              <div class="flex items-center gap-2 mb-2">
+                ${inp(`groups.${gi}.title`, g.title, 'Titre du bloc (optionnel, ex : Abdos)', 'font-bold')}
+                ${s.groups.length > 1 ? `<button onclick="edDelGroup(${gi})" class="text-zoneVma p-1 shrink-0" title="Supprimer le bloc"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+              </div>
+              ${g.exos.map((e, ei) => `
+                <div class="border-t border-[#262626] pt-3 mt-3">
+                  <div class="flex items-center gap-1.5">
+                    ${inp(`groups.${gi}.exos.${ei}.name`, e.name, "Nom de l'exercice", 'font-semibold')}
+                    <button onclick="edMoveExo(${gi}, ${ei}, -1)" class="text-textMuted p-1 shrink-0"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+                    <button onclick="edMoveExo(${gi}, ${ei}, 1)" class="text-textMuted p-1 shrink-0"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+                    <button onclick="edDelExo(${gi}, ${ei})" class="text-zoneVma p-1 shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                    ${[['sets', 'Séries', 'ex : 3'], ['reps', 'Reps / durée', 'ex : 10'], ['load', 'Poids', 'ex : 40 kg'],
+                       ['rest', 'Repos', "ex : 1'30"], ['tempo', 'Tempo', 'ex : 2-0-1-0'], ['rir', 'RIR', 'ex : 2']].map(([f, l, ph]) => `
+                      <label class="block">
+                        <span class="block text-[9px] text-textMuted font-bold uppercase tracking-wider mb-0.5">${l}</span>
+                        ${inp(`groups.${gi}.exos.${ei}.${f}`, e[f], ph)}
+                      </label>`).join('')}
+                  </div>
+                </div>`).join('')}
+              <button onclick="edAddExo(${gi})" class="w-full mt-3 py-2 rounded-lg border border-dashed border-[#333] text-[11px] font-bold ${meta.color}">+ Ajouter un exercice</button>
+            </div>`;
+        });
+        html += `<button onclick="edAddGroup()" class="w-full mt-3 py-2 text-[11px] font-bold text-textMuted">+ Ajouter un bloc (ex : Abdos)</button>`;
+      }
+
+      document.getElementById('editor-title').innerHTML = `<i data-lucide="${meta.icon}" class="w-4 h-4 ${meta.color}"></i> ${ed.isNew ? 'Nouvel entraînement' : 'Modifier'} — ${meta.label}`;
+      document.getElementById('editor-content').innerHTML = html;
+      document.getElementById('editor-delete').classList.toggle('hidden', ed.isNew);
+      document.getElementById('view-editor').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEditor() {
+      ed = null;
+      document.getElementById('view-editor').classList.add('hidden');
+    }
+
+    function edSave() {
+      const s = ed.s;
+      if (s.kind === 'run') {
+        const prune = arr => arr.filter(st => {
+          if (st.type === 'repeat') { st.steps = prune(st.steps); return st.steps.length > 0; }
+          return String(st.value).trim() || String(st.target).trim();
+        });
+        s.steps = prune(s.steps || []);
+        s.detail = workoutText(s.steps);
+        if (!s.detail.trim()) { alert('Ajoute au moins une étape avec une durée ou une distance.'); return; }
+      }
+      const base = `W${ed.weekIdx}_${ed.dayName}`;
+      if (s.groups) {
+        s.groups.forEach(g => { g.exos = g.exos.filter(e => String(e.name).trim()); });
+        s.groups = s.groups.filter((g, i) => g.exos.length || i === 0);
+        // Chaque exercice reçoit un identifiant stable : la case cochée le suit s'il est déplacé ou si un autre est supprimé
+        s.groups.forEach(g => g.exos.forEach(e => {
+          if (!e.id) e.id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+          if (e._idx !== undefined && state.checks[`${base}_${ed.key}_exo_${e._idx}`]) state.checks[`${base}_${ed.key}_exo_${e.id}`] = true;
+          delete e._idx;
+        }));
+      }
+      if (ed.isNew || ed.custom) {
+        const list = state.extra_sessions[base] = state.extra_sessions[base] || [];
+        const i = list.findIndex(x => x.key === ed.key);
+        s.key = ed.key;
+        if (i >= 0) list[i] = s; else list.push(s);
+      } else {
+        delete s.key;
+        state.session_overrides[`${base}_${ed.key}`] = s;
+      }
+      const { dayName, weekIdx } = ed;
+      closeEditor();
+      save();
+      renderSeance(dayName, weekIdx);
+    }
+
+    function edDelete() {
+      if (!confirm('Supprimer cette séance de ce jour ?')) return;
+      const base = `W${ed.weekIdx}_${ed.dayName}`;
+      if (ed.custom) {
+        state.extra_sessions[base] = (state.extra_sessions[base] || []).filter(x => x.key !== ed.key);
+        if (!state.extra_sessions[base].length) delete state.extra_sessions[base];
+      } else {
+        state.hidden_sessions[`${base}_${ed.key}`] = true;
+        delete state.session_overrides[`${base}_${ed.key}`];
+      }
+      const { dayName, weekIdx } = ed;
+      closeEditor();
+      save();
+      renderSeance(dayName, weekIdx);
+    }
+
+    // --- FORMULAIRE GÉNÉRIQUE (allures, alimentation, préparations) ---
+    // fields = [{ key, label, value, type: 'text'|'textarea'|'date'|'number', placeholder, hint }]
+    let formCtx = null;
+
+    function openForm(title, fields, onSave, extraButton) {
+      formCtx = { fields, onSave, extraButton };
+      document.getElementById('form-title').innerText = title;
+      document.getElementById('form-content').innerHTML = fields.map(f => {
+        const common = `id="ff-${f.key}" placeholder="${esc(f.placeholder || '')}" class="bg-[#0A0A0A] border border-[#262626] rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-brandOrange w-full"`;
+        const input = f.type === 'textarea'
+          ? `<textarea rows="3" ${common}>${esc(f.value)}</textarea>`
+          : `<input type="${f.type || 'text'}" value="${esc(f.value)}" ${f.type === 'number' ? 'inputmode="numeric" min="1"' : ''} ${common}>`;
+        return `
+          <label class="block mt-4">
+            <span class="block text-[10px] text-textMuted font-bold uppercase tracking-wider mb-1">${esc(f.label)}</span>
+            ${input}
+            ${f.hint ? `<span class="block text-[10px] text-textMuted mt-1">${esc(f.hint)}</span>` : ''}
+          </label>`;
+      }).join('');
+      const extra = document.getElementById('form-extra');
+      extra.classList.toggle('hidden', !extraButton);
+      if (extraButton) extra.innerText = extraButton.label;
+      document.getElementById('view-form').classList.remove('hidden');
+    }
+
+    function closeForm() {
+      formCtx = null;
+      document.getElementById('view-form').classList.add('hidden');
+    }
+
+    function formSave() {
+      const vals = {};
+      formCtx.fields.forEach(f => { vals[f.key] = document.getElementById(`ff-${f.key}`).value.trim(); });
+      if (formCtx.onSave(vals) !== false) closeForm();
+    }
+
+    function formExtra() {
+      if (formCtx && formCtx.extraButton && formCtx.extraButton.action() !== false) closeForm();
+    }
+
+    const ALLURE_LABELS = [
+      ['EF', 'Endurance Fondamentale (EF)'], ['vLT1', 'Seuil aérobie (vLT1)'], ['vLT2', 'Seuil anaérobie (vLT2)'],
+      ['A42', 'Allure Marathon (A42)'], ['A21', 'Allure Semi (A21)'], ['A10', 'Allure 10 km (A10)'], ['A5', 'Allure 5 km (A5)']
+    ];
+
     function editAllures() {
       const P = statsPrep();
-      const keys = ['EF', 'vLT1', 'vLT2', 'A42', 'A21', 'A10', 'A5'];
-      const labels = {
-        'EF': 'Endurance Fondamentale (EF)',
-        'vLT1': 'Seuil aérobie (vLT1)',
-        'vLT2': 'Seuil anaérobie (vLT2)',
-        'A42': 'Allure Marathon (A42)',
-        'A21': 'Allure Semi (A21)',
-        'A10': 'Allure 10km (A10)',
-        'A5': 'Allure 5km (A5)'
-      };
-      
-      for (const k of keys) {
-        const newVal = prompt(`Nouvelle allure pour ${labels[k]} :`, P.custom_allures[k]);
-        if (newVal !== null) {
-          P.custom_allures[k] = newVal;
-        }
-      }
-      save();
-      renderStats();
+      openForm(`Allures — ${P.name}`,
+        ALLURE_LABELS.map(([key, label]) => ({ key, label, value: P.custom_allures[key] || '' })),
+        vals => { Object.assign(P.custom_allures, vals); save(); renderStats(); });
     }
 
     function editAlim() {
       const P = statsPrep();
-      const bA = prompt(`Option A - Boisson :`, P.custom_alim.optA_boisson);
-      if (bA !== null) P.custom_alim.optA_boisson = bA;
-      
-      const mA = prompt(`Option A - Manger :`, P.custom_alim.optA_manger);
-      if (mA !== null) P.custom_alim.optA_manger = mA;
-      
-      const bB = prompt(`Option B - Boisson :`, P.custom_alim.optB_boisson);
-      if (bB !== null) P.custom_alim.optB_boisson = bB;
+      const a = P.custom_alim;
+      openForm(`Alimentation — ${P.name}`, [
+        { key: 'optA_boisson', label: 'Option A — Boisson', value: a.optA_boisson, type: 'textarea' },
+        { key: 'optA_manger', label: 'Option A — Manger', value: a.optA_manger, type: 'textarea' },
+        { key: 'optB_boisson', label: 'Option B — Boisson', value: a.optB_boisson, type: 'textarea' },
+        { key: 'optB_manger', label: 'Option B — Manger', value: a.optB_manger, type: 'textarea' }
+      ], vals => { Object.assign(P.custom_alim, vals); save(); renderStats(); });
+    }
 
-      const mB = prompt(`Option B - Manger :`, P.custom_alim.optB_manger);
-      if (mB !== null) P.custom_alim.optB_manger = mB;
-
-      save();
-      renderStats();
+    // --- MENUS RENFO / MOBILITÉ (référence de la prépa) ---
+    let openMenuId = null;
+    function toggleMenu(id) { openMenuId = openMenuId === id ? null : id; renderMenus(statsPrep()); }
+    function renderMenus(P) {
+      const menus = P.menus || [];
+      document.getElementById('menus-card').classList.toggle('hidden', !menus.length);
+      if (!menus.length) return;
+      const color = cat => /mobilit/i.test(cat) ? 'text-[#3B82F6]' : 'text-brandOrange';
+      const cats = [...new Set(menus.map(m => m.cat))];
+      document.getElementById('menus-list').innerHTML = cats.map(cat => `
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider ${color(cat)} mb-2">${esc(cat)}</div>
+          <div class="space-y-2">
+            ${menus.filter(m => m.cat === cat).map(m => {
+              const open = openMenuId === m.id;
+              return `
+              <div class="rounded-xl border border-[#262626] bg-[#0A0A0A] overflow-hidden">
+                <button onclick="toggleMenu('${m.id}')" class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-left">
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-white">${esc(m.title)}</div>
+                    <div class="text-[11px] text-textMuted leading-snug">${esc(m.subtitle || '')}</div>
+                  </div>
+                  <i data-lucide="${open ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-textMuted shrink-0"></i>
+                </button>
+                ${open ? `
+                  <div class="px-3 pb-3">
+                    ${m.note ? `<div class="text-[11px] text-zoneEf mb-2 flex items-start gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>${esc(m.note)}</div>` : ''}
+                    <ol class="space-y-0">
+                      ${m.exos.map((e, i) => `
+                        <li class="py-2.5 border-t border-[#1F1F1F] first:border-0">
+                          <div class="text-sm font-semibold text-white"><span class="${color(cat)} mr-1">${i + 1}.</span>${esc(e.name)}</div>
+                          <div class="flex flex-wrap gap-1.5 mt-1.5">${exoChips(e, color(cat))}</div>
+                          ${e.info ? `<p class="text-[11px] text-textMuted mt-1.5 leading-relaxed">${esc(e.info)}</p>` : ''}
+                        </li>`).join('')}
+                    </ol>
+                  </div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`).join('');
+      lucide.createIcons();
     }
 
     // --- RENDU VUE STATS ---
     function renderStats() {
       const P = statsPrep();
       renderStatsPrepPicker(P);
+      renderMenus(P);
       let totalKm = 0;
       let totalSessions = 0;
       let maxSessions = 0;
@@ -2618,40 +3013,13 @@
       document.getElementById('zone-card').classList.toggle('hidden', !zones);
 
       P.WEEKS_DATA.forEach((week, wIdx) => {
-        let weekKm = 0;
-
-        DAYS.forEach(day => {
-          // Course
-          const km = parseFloat(P.km[`W${wIdx}_${day}`]) || 0;
-          weekKm += km;
-          totalKm += km;
-          if (P.checks[`W${wIdx}_${day}_run`]) {
-            totalSessions++;
-          }
-          if (!week.days[day].type.includes('Repos')) {
-            maxSessions++;
-          }
-
-          // Muscu
-          const muscuDay = P.MUSCU_DATA[day];
-          if (muscuDay.muscle !== "Repos") {
-            maxMuscu++;
-            if (P.checks[`W${wIdx}_${day}_muscu`]) totalMuscu++;
-          }
-          if (muscuDay.plio_exos && muscuDay.plio_exos.length > 0) {
-            maxMuscu++;
-            if (P.checks[`W${wIdx}_${day}_plio`]) totalMuscu++;
-          }
-
-          // Mobilité
-          if (muscuDay.mob_exos && muscuDay.mob_exos.length > 0) {
-            maxMob++;
-            if (P.checks[`W${wIdx}_${day}_mob`]) totalMob++;
-          }
-        });
-
-        labels.push(`S${wIdx + 1}`);
-        volumeData.push(weekKm);
+        const c = weekCounts(P, wIdx);
+        totalKm += c.km;
+        maxSessions += c.run[0]; totalSessions += c.run[1];
+        maxMuscu += c.muscu[0]; totalMuscu += c.muscu[1];
+        maxMob += c.mob[0]; totalMob += c.mob[1];
+        labels.push((week.week || `Semaine ${wIdx + 1}`).replace('Semaine ', 'S'));
+        volumeData.push(Math.round(c.km * 100) / 100);
       });
 
       const progressPercent = maxSessions === 0 ? 0 : Math.round((totalSessions / maxSessions) * 100);
@@ -2815,7 +3183,7 @@
               const idx = root.preps.findIndex(p => p.id === legacy.id);
               if (idx >= 0) root.preps[idx] = legacy; else root.preps.unshift(legacy);
             }
-            root.preps.forEach(normalizePrep);
+            root = prepareRoot(root);
             setActivePrep(root.activePrepId);
             initSelectionForPrep();
             save();
@@ -2837,11 +3205,8 @@
     function prepSummary(p) {
       let km = 0, done = 0, total = 0;
       p.WEEKS_DATA.forEach((week, wIdx) => {
-        DAYS.forEach(day => {
-          km += parseFloat(p.km[`W${wIdx}_${day}`]) || 0;
-          if (!week.days[day].type.includes('Repos')) total++;
-          if (p.checks[`W${wIdx}_${day}_run`]) done++;
-        });
+        const c = weekCounts(p, wIdx);
+        km += c.km; total += c.run[0]; done += c.run[1];
       });
       return { km: Math.round(km * 10) / 10, done, total, weeks: p.WEEKS_DATA.length };
     }
@@ -2856,7 +3221,7 @@
         const on = p.id === P.id;
         return `<button onclick="selectStatsPrep('${p.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ${on ? 'bg-brandOrange text-black border-brandOrange' : 'border-[#262626] text-textMuted'}">${p.name}</button>`;
       }).join('');
-      document.getElementById('stats-prep-dates').innerText = prepDatesLabel(P);
+      document.getElementById('stats-prep-dates').innerText = prepDatesLabel(P) + (P.goal ? ` • ${P.goal}` : '');
 
       document.getElementById('all-preps-summary').innerHTML = root.preps.map(p => {
         const s = prepSummary(p);
@@ -2881,14 +3246,20 @@
         const on = p.id === state.id;
         const s = prepSummary(p);
         return `
-          <button onclick="activatePrep('${p.id}')" class="w-full text-left flex items-center gap-3 rounded-xl px-3 py-3 border ${on ? 'border-brandOrange bg-brandOrange/10' : 'border-[#262626] bg-[#0A0A0A]'}">
-            <i data-lucide="${on ? 'check-circle-2' : 'circle'}" class="w-5 h-5 shrink-0 ${on ? 'text-brandOrange' : 'text-textMuted'}"></i>
-            <div class="flex-1 min-w-0">
-              <div class="text-sm font-bold text-white truncate">${p.name}</div>
-              <div class="text-[10px] text-textMuted mt-0.5">${prepDatesLabel(p)} • ${s.km} km</div>
-            </div>
-          </button>`;
-      }).join('');
+          <div class="flex items-center gap-2 rounded-xl border ${on ? 'border-brandOrange bg-brandOrange/10' : 'border-[#262626] bg-[#0A0A0A]'}">
+            <button onclick="activatePrep('${p.id}')" class="flex-1 min-w-0 text-left flex items-center gap-3 px-3 py-3">
+              <i data-lucide="${on ? 'check-circle-2' : 'circle'}" class="w-5 h-5 shrink-0 ${on ? 'text-brandOrange' : 'text-textMuted'}"></i>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-bold text-white truncate">${esc(p.name)}</div>
+                <div class="text-[10px] text-textMuted mt-0.5">${prepDatesLabel(p)} • ${s.weeks} sem. • ${s.km} km</div>
+              </div>
+            </button>
+            <button onclick="editPrep('${p.id}')" class="p-3 text-textMuted hover:text-white shrink-0" title="Modifier"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+          </div>`;
+      }).join('') + `
+        <button onclick="newPrep()" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-dashed border-[#333] text-sm font-bold text-textMuted hover:text-white">
+          <i data-lucide="plus" class="w-4 h-4"></i> Nouvelle préparation
+        </button>`;
       renderSyncUI();
       lucide.createIcons();
     }
@@ -2899,6 +3270,94 @@
       statsPrepId = null;
       initSelectionForPrep();
       save();
+      renderHeader();
+      renderPreps();
+    }
+
+    // --- CRÉER / MODIFIER / SUPPRIMER UNE PRÉPARATION ---
+    const toISO = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    function mondayOf(iso) {
+      const d = parseISO(iso);
+      d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+      return toISO(d);
+    }
+    function emptyWeek(i) {
+      const days = {};
+      DAYS.forEach(dn => { days[dn] = { type: 'Repos', detail: 'REPOS' }; });
+      return { bloc: '', week: `Semaine ${i + 1}`, name: '', desc: '', days };
+    }
+
+    function prepFields(p) {
+      return [
+        { key: 'name', label: 'Nom de la préparation', value: p.name, placeholder: 'Ex : Marathon de Paris 2028' },
+        { key: 'goal', label: 'Objectif (optionnel)', value: p.goal || '', placeholder: "Ex : Objectif : 2h55 (4'09/km)" },
+        { key: 'startDate', label: 'Date de début', value: p.startDate, type: 'date', hint: 'La préparation commence le lundi de cette semaine.' },
+        { key: 'weeks', label: 'Nombre de semaines', value: p.WEEKS_DATA.length, type: 'number' }
+      ];
+    }
+
+    function readPrepForm(vals) {
+      const weeks = parseInt(vals.weeks, 10);
+      if (!vals.name) { alert('Donne un nom à la préparation.'); return null; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(vals.startDate)) { alert('Choisis une date de début.'); return null; }
+      if (!(weeks >= 1 && weeks <= 60)) { alert('Le nombre de semaines doit être entre 1 et 60.'); return null; }
+      return { name: vals.name, goal: vals.goal, startDate: mondayOf(vals.startDate), weeks };
+    }
+
+    function newPrep() {
+      const nextMonday = new Date(__currentD);
+      nextMonday.setDate(nextMonday.getDate() + ((8 - nextMonday.getDay()) % 7 || 7));
+      openForm('Nouvelle préparation', prepFields({ name: '', goal: '', startDate: toISO(nextMonday), WEEKS_DATA: { length: 16 } }), vals => {
+        const v = readPrepForm(vals);
+        if (!v) return false;
+        const p = normalizePrep({
+          id: 'prep-' + Date.now().toString(36),
+          name: v.name, goal: v.goal, startDate: v.startDate, perWeek: true,
+          WEEKS_DATA: Array.from({ length: v.weeks }, (_, i) => emptyWeek(i)),
+          custom_allures: Object.assign({}, state.custom_allures),
+          custom_alim: Object.assign({}, state.custom_alim)
+        });
+        root.preps.push(p);
+        setActivePrep(p.id);
+        statsPrepId = null;
+        initSelectionForPrep();
+        save();
+        renderHeader();
+        renderPreps();
+        alert('Préparation créée. Tous les jours sont en repos : ouvre un jour et touche « Ajouter un entraînement » pour construire ton plan.');
+      });
+    }
+
+    function editPrep(id) {
+      const p = root.preps.find(x => x.id === id);
+      openForm(`Modifier — ${p.name}`, prepFields(p), vals => {
+        const v = readPrepForm(vals);
+        if (!v) return false;
+        if (v.weeks < p.WEEKS_DATA.length &&
+            !confirm(`Passer de ${p.WEEKS_DATA.length} à ${v.weeks} semaines ? Les dernières semaines et leurs séances seront retirées de la préparation.`)) return false;
+        if (v.startDate !== p.startDate &&
+            !confirm('Changer la date de début décale toutes les séances (et ce que tu as saisi) sur les nouvelles dates. Continuer ?')) return false;
+        p.name = v.name;
+        p.goal = v.goal;
+        p.startDate = v.startDate;
+        while (p.WEEKS_DATA.length < v.weeks) p.WEEKS_DATA.push(emptyWeek(p.WEEKS_DATA.length));
+        p.WEEKS_DATA.length = v.weeks;
+        if (p.id === state.id) initSelectionForPrep();
+        save();
+        renderHeader();
+        renderPreps();
+      }, root.preps.length > 1 ? { label: 'Supprimer cette préparation', action: () => deletePrep(id) } : null);
+    }
+
+    function deletePrep(id) {
+      const p = root.preps.find(x => x.id === id);
+      if (!confirm(`Supprimer définitivement « ${p.name} » avec tous ses km, notes et validations ? Pense à exporter tes données avant. Cette action est irréversible.`)) return false;
+      root.preps = root.preps.filter(x => x.id !== id);
+      if (state.id === id) setActivePrep(root.preps[root.preps.length - 1].id);
+      statsPrepId = null;
+      initSelectionForPrep();
+      save();
+      renderHeader();
       renderPreps();
     }
 
@@ -3003,8 +3462,7 @@
     }
 
     function adoptRemote(remote) {
-      root = migrateToRoot(remote);
-      root.preps.forEach(normalizePrep);
+      root = prepareRoot(remote);
       setActivePrep(root.activePrepId);
       initSelectionForPrep();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(root));
@@ -3014,6 +3472,11 @@
     // Récupère la version GitHub ; la plus récente (updatedAt) gagne.
     async function syncNow(manual) {
       if (!ghToken()) return;
+      if (!navigator.onLine) {
+        setSyncStatus('Hors connexion : tes modifs sont gardées sur le téléphone et seront envoyées au retour du réseau.');
+        if (manual) alert('Pas de réseau : la synchro se fera automatiquement au retour de la connexion.');
+        return;
+      }
       if (syncBusy) { syncAgain = true; return; }
       syncBusy = true;
       syncAgain = false;
@@ -3062,6 +3525,7 @@
     }
 
     // Récupère les modifs des autres appareils quand on revient sur l'appli ; envoie tout de suite si on la quitte.
+    window.addEventListener('online', () => syncNow());
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') syncNow();
       else if (pushTimer) { clearTimeout(pushTimer); syncNow(); }
