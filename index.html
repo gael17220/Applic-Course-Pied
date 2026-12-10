@@ -441,6 +441,9 @@
       </div>
     </div>
 
+    <!-- Autres sports (natation, randonnée, vélo) : affiché seulement s'il y en a -->
+    <div id="stat-sports" class="hidden grid grid-cols-3 gap-3 mt-4"></div>
+
     <!-- Graphique Volume -->
     <div class="bg-cardBg border border-zoneEf/30 rounded-2xl p-4 mt-4 shadow-[0_0_15px_rgba(16,185,129,0.05)]">
       <div class="flex justify-between items-start mb-4">
@@ -1705,8 +1708,22 @@
     const KIND_META = {
       run:   { label: 'Course à pied', icon: 'footprints', color: 'text-zoneEf', bg: 'bg-zoneEf', border: 'border-zoneEf' },
       muscu: { label: 'Musculation', icon: 'dumbbell', color: 'text-brandOrange', bg: 'bg-brandOrange', border: 'border-brandOrange' },
-      mob:   { label: 'Mobilité', icon: 'activity', color: 'text-[#3B82F6]', bg: 'bg-[#3B82F6]', border: 'border-[#3B82F6]' }
+      mob:   { label: 'Mobilité', icon: 'activity', color: 'text-[#3B82F6]', bg: 'bg-[#3B82F6]', border: 'border-[#3B82F6]' },
+      swim:  { label: 'Natation', icon: 'waves', color: 'text-[#06B6D4]', bg: 'bg-[#06B6D4]', border: 'border-[#06B6D4]', unit: 'm', hex: '#06B6D4' },
+      hike:  { label: 'Randonnée', icon: 'mountain', color: 'text-[#A3E635]', bg: 'bg-[#A3E635]', border: 'border-[#A3E635]', unit: 'km', hex: '#A3E635' },
+      bike:  { label: 'Vélo', icon: 'bike', color: 'text-[#A855F7]', bg: 'bg-[#A855F7]', border: 'border-[#A855F7]', unit: 'km', hex: '#A855F7' }
     };
+    const SPORT_KINDS = ['swim', 'hike', 'bike']; // autres sports : description libre + distance réalisée
+    const isSport = s => SPORT_KINDS.includes(s.kind);
+    const KIND_ORDER = { run: 0, muscu: 1, mob: 2, swim: 3, hike: 4, bike: 5 };
+    // Libellé court (puces, vue semaine)
+    function kindShort(s) {
+      if (s.kind === 'run') return 'Course';
+      if (s.key === 'plio') return 'Plio';
+      if (s.kind === 'muscu') return 'Muscu';
+      if (s.kind === 'mob') return 'Mobilité';
+      return KIND_META[s.kind].label;
+    }
     const RUN_TYPES = ['EF', 'VMA/Vitesse', 'Seuil/Spécifique', 'Allure Marathon', 'Vitesse Chill', 'Côtes', 'Compétition'];
 
     function defaultSessions(prep, w, dayName) {
@@ -1755,6 +1772,7 @@
     function sessionLabel(s) {
       if (s.kind === 'run') return 'Séance course';
       if (s.kind === 'muscu') return s.title ? `Musculation — ${s.title}` : 'Musculation';
+      if (isSport(s)) return s.title ? `${KIND_META[s.kind].label} — ${s.title}` : KIND_META[s.kind].label;
       return s.title || 'Mobilité';
     }
     const sessionExos = s => (s.groups || []).flatMap(g => g.exos || []);
@@ -1771,8 +1789,10 @@
       const c = { run: [0, 0], muscu: [0, 0], mob: [0, 0], km: 0 };
       DAYS.forEach(dayName => {
         getDaySessions(prep, w, dayName).forEach(s => {
+          if (!c[s.kind]) c[s.kind] = [0, 0, 0]; // [prévues, faites, distance]
           c[s.kind][0]++;
           if (prep.checks[`W${w}_${dayName}_${s.key}`]) c[s.kind][1]++;
+          if (isSport(s)) c[s.kind][2] += parseFloat(prep.km[kmKey(w, dayName, s)]) || 0;
         });
         c.km += dayKm(prep, w, dayName);
       });
@@ -1985,8 +2005,7 @@
           const selectedClass = isSelected ? 'cal-selected' : '';
 
           // Un point par séance sous le jour : plein = validée, pâle = prévue (ordre : course, muscu, mobilité)
-          const order = { run: 0, muscu: 1, mob: 2 };
-          const sess = getDaySessions(P, entry.wIdx, entry.dayName).sort((a, b) => order[a.kind] - order[b.kind]);
+          const sess = getDaySessions(P, entry.wIdx, entry.dayName).sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind]);
           const firstRun = sess.find(s => s.kind === 'run');
           const baseClass = getCalClass(firstRun ? (firstRun.type || 'EF') : 'Repos');
           const dots = sess.map(s => {
@@ -2156,7 +2175,7 @@
 
         const subLine = sessions.filter(s => s !== run).map(s => {
           const meta = KIND_META[s.kind];
-          const txt = s.kind === 'run' ? 'Course' : (s.kind === 'muscu' ? (s.title || 'Muscu') : 'Mobilité');
+          const txt = s.kind === 'muscu' ? (s.title || 'Muscu') : kindShort(s);
           const done = state.checks[`W${w}_${dayName}_${s.key}`];
           return `<div class="flex items-center gap-1 ${done ? 'text-zoneEf' : ''} min-w-0"><i data-lucide="${meta.icon}" class="w-2.5 h-2.5 shrink-0"></i> <span class="truncate">${esc(txt)}</span></div>`;
         }).join('');
@@ -2633,6 +2652,23 @@
               <span class="text-xs font-bold text-textMuted">km</span>
             </div>
           </div>`;
+      } else if (isSport(s)) {
+        const val = state.km[kmKey(weekIdx, dayName, s)] || '';
+        body = `
+          ${s.detail ? `<p class="text-base font-bold text-white leading-snug my-3 whitespace-pre-wrap">${esc(s.detail)}</p>` : ''}
+          ${s.note ? `<div class="mb-3 flex items-start gap-2 text-xs text-textMuted bg-[#0A0A0A] border border-[#262626] rounded-xl px-3 py-2.5"><i data-lucide="lightbulb" class="w-3.5 h-3.5 text-[#EAB308] shrink-0 mt-px"></i><span>${esc(s.note)}</span></div>` : ''}
+          <div class="flex items-center justify-between mb-1 bg-[#0A0A0A] rounded-xl p-3 border border-[#262626]">
+            <div class="flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 ${meta.color}"></i>
+              <span class="text-xs font-bold text-textMuted">Distance réalisée</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <input type="number" inputmode="decimal" value="${esc(val)}" step="${meta.unit === 'm' ? 50 : 0.01}"
+                class="bg-transparent text-white font-bold text-right w-16 outline-none border-b border-cardBorder focus:border-brandOrange pb-1"
+                onchange="saveKm('${dayName}', ${weekIdx}, '${s.key}', this.value)">
+              <span class="text-xs font-bold text-textMuted">${meta.unit}</span>
+            </div>
+          </div>`;
       } else {
         const exec = (s.exec || '').split('|').map(t => t.trim()).filter(Boolean);
         body = `
@@ -2680,7 +2716,7 @@
 
       let content = `
         <div class="mb-4 flex flex-wrap items-center gap-3 text-[10px] text-textMuted uppercase tracking-wider font-bold">
-          ${sessions.map(s => `<span class="flex items-center gap-1 ${state.checks[`${base}_${s.key}`] ? 'text-zoneEf' : ''}"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ${s.kind === 'run' ? 'Course' : (s.key === 'plio' ? 'Plio' : (s.kind === 'muscu' ? 'Muscu' : 'Mobilité'))}</span>`).join('')}
+          ${sessions.map(s => `<span class="flex items-center gap-1 ${state.checks[`${base}_${s.key}`] ? 'text-zoneEf' : ''}"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ${kindShort(s)}</span>`).join('')}
         </div>`;
 
       if (sessions.length === 0) {
@@ -2699,7 +2735,7 @@
         <div class="bg-cardBg border border-dashed border-[#333] rounded-2xl p-4 mb-4">
           <div class="text-xs text-textMuted font-bold mb-3">Quel type d'entraînement ?</div>
           <div class="grid grid-cols-3 gap-2">
-            ${['run', 'muscu', 'mob'].map(k => `
+            ${Object.keys(KIND_META).map(k => `
               <button onclick="addSession('${dayName}', ${weekIdx}, '${k}')" class="flex flex-col items-center gap-1.5 py-3 rounded-xl border border-[#262626] bg-[#0A0A0A] ${KIND_META[k].color}">
                 <i data-lucide="${KIND_META[k].icon}" class="w-5 h-5"></i>
                 <span class="text-[10px] font-bold">${KIND_META[k].label}</span>
@@ -2741,7 +2777,9 @@
             { type: 'warmup', zone: 'ef', value: "20'", target: 'EF' },
             { type: 'run', zone: 'seuil', value: '', target: '' },
             { type: 'cooldown', zone: 'ef', value: "10'", target: 'EF' }] }
-        : { kind, title: '', exec: '', note: '', groups: [{ title: '', exos: [blankExo()] }] };
+        : SPORT_KINDS.includes(kind)
+          ? { kind, title: '', detail: '', note: '' }
+          : { kind, title: '', exec: '', note: '', groups: [{ title: '', exos: [blankExo()] }] };
       s.key = 'x' + Date.now().toString(36);
       ed = { dayName, weekIdx, key: s.key, isNew: true, s };
       renderEditor();
@@ -2753,7 +2791,7 @@
       const copy = JSON.parse(JSON.stringify(s));
       delete copy.custom;
       if (copy.kind === 'run') copy.steps = copy.steps || parseWorkout(copy.detail);
-      if (copy.kind !== 'run') {
+      if (copy.kind === 'muscu' || copy.kind === 'mob') {
         copy.groups = copy.groups && copy.groups.length ? copy.groups : [{ title: '', exos: [] }];
         let flat = 0; // position d'origine, pour reporter les cases déjà cochées sur l'identifiant de l'exercice
         copy.groups.forEach(g => { g.exos = (g.exos || []).map(e => Object.assign(blankExo(), e, e.id ? {} : { _idx: flat++ })); });
@@ -2801,6 +2839,13 @@
             <button onclick="importWorkoutText()" class="mt-1 w-full py-2 rounded-lg bg-[#262626] text-[11px] font-bold text-white">Convertir en étapes (remplace les étapes ci-dessus)</button>
           </details>`;
         html += lbl('Consigne (optionnel)') + area('note', s.note, 'Ex : manger + boire, BCAA');
+      } else if (isSport(s)) {
+        const ph = { swim: ['Ex : Piscine, Eau libre', "Ex : 10' échauffement + 8 × 100 m crawl (récup 20\") + 200 m souple"],
+                     hike: ['Ex : Sortie montagne', 'Ex : 3h, 15 km, 800 m D+'],
+                     bike: ['Ex : Home trainer, Sortie route', "Ex : 1h30 endurance, 2 × 10' tempo"] }[s.kind];
+        html += lbl('Nom (optionnel)') + inp('title', s.title, ph[0]);
+        html += lbl('Contenu de la séance') + area('detail', s.detail, ph[1]);
+        html += lbl('Consigne (optionnel)') + area('note', s.note, 'Ex : bien s\'hydrater');
       } else {
         html += lbl('Nom de la séance') + inp('title', s.title, s.kind === 'muscu' ? 'Ex : Jambes, Haut du corps...' : 'Ex : Mobilité hanches');
         html += lbl('Consignes générales (séparées par |, optionnel)') + inp('exec', s.exec, "Ex : 3 séries | 1'30 entre séries");
@@ -3020,6 +3065,7 @@
       let maxMob = 0;
       let totalMob = 0;
 
+      const sports = Object.fromEntries(SPORT_KINDS.map(k => [k, [0, 0, 0]])); // [prévues, faites, distance]
       const labels = [];
       const volumeData = [];
 
@@ -3033,6 +3079,7 @@
         maxSessions += c.run[0]; totalSessions += c.run[1];
         maxMuscu += c.muscu[0]; totalMuscu += c.muscu[1];
         maxMob += c.mob[0]; totalMob += c.mob[1];
+        SPORT_KINDS.forEach(k => { if (c[k]) [0, 1, 2].forEach(i => sports[k][i] += c[k][i]); });
         labels.push((week.week || `Semaine ${wIdx + 1}`).replace('Semaine ', 'S'));
         volumeData.push(Math.round(c.km * 100) / 100);
       });
@@ -3057,6 +3104,22 @@
       if (mobText) mobText.textContent = `${totalMob}/${maxMob}`;
       const mobGauge = document.getElementById('stat-mob-gauge');
       if (mobGauge) mobGauge.style.strokeDasharray = `${mobPercent}, 100`;
+
+      // Autres sports : séances faites / prévues + distance réalisée
+      const used = SPORT_KINDS.filter(k => sports[k][0] > 0);
+      const sportsEl = document.getElementById('stat-sports');
+      sportsEl.classList.toggle('hidden', !used.length);
+      sportsEl.className = sportsEl.className.replace(/grid-cols-\d/, `grid-cols-${Math.max(used.length, 1)}`);
+      sportsEl.innerHTML = used.map(k => {
+        const m = KIND_META[k], [tot, done, dist] = sports[k];
+        const d = m.unit === 'm' ? `${Math.round(dist)} m` : `${Math.round(dist * 10) / 10} km`;
+        return `
+          <div class="bg-cardBg border rounded-xl p-3 flex flex-col items-center text-center" style="border-color:${m.hex}4D">
+            <h2 class="text-[10px] ${m.color} font-bold uppercase tracking-wider flex items-center gap-1.5 mb-2"><i data-lucide="${m.icon}" class="w-4 h-4"></i> ${m.label}</h2>
+            <div class="text-lg font-bold text-white leading-none">${done}<span class="text-[10px] text-textMuted font-medium">/${tot}</span></div>
+            <div class="text-[10px] text-textMuted mt-1.5 font-bold">${d}</div>
+          </div>`;
+      }).join('');
 
       // CHART 1 : Volume
       const ctxKm = document.getElementById('kmChart').getContext('2d');
