@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#000000">
 
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="MarathonApp">
   <link rel="apple-touch-icon" href="iconn2.png">
 
@@ -573,7 +573,7 @@
   <!-- TOP HEADER -->
   <header class="fixed top-0 left-0 right-0 z-50 bg-[#0A0A0A] border-b border-[#1A1A1A]">
     <div
-      class="max-w-lg mx-auto px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 flex items-center justify-center gap-2.5 cursor-pointer active:opacity-70 transition-opacity"
+      class="max-w-lg mx-auto px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-3 flex items-center justify-center gap-2.5 cursor-pointer active:opacity-70 transition-opacity"
       onclick="switchView('calendar')">
       <i data-lucide="footprints" class="w-4 h-4 text-zoneEf"></i>
       <span class="text-sm font-bold tracking-widest uppercase text-white truncate" id="header-title">Préparation Marathon</span>
@@ -606,6 +606,7 @@
 
 
   <script src="plan_nantes_2027.js"></script>
+  <script src="data_la_rochelle_2026.js"></script>
   <script>
 
     const baseMobility = [
@@ -1642,10 +1643,24 @@
       return true;
     }
 
+    // Prépa La Rochelle vide (nouvel appareil, données perdues) : on remet la sauvegarde du 05/12/2026
+    function restoreLaRochelle(r) {
+      if (typeof LA_ROCHELLE_2026_DATA === 'undefined') return false;
+      const p = r.preps.find(x => x.id === 'marathon-la-rochelle-2026');
+      if (!p || Object.keys(p.checks || {}).length || Object.keys(p.km || {}).length) return false;
+      const d = JSON.parse(JSON.stringify(LA_ROCHELLE_2026_DATA));
+      Object.assign(p, { checks: d.checks, km: d.km, notes: Object.assign(d.notes, p.notes || {}),
+        custom_details: Object.assign(d.custom_details, p.custom_details || {}),
+        custom_allures: p.custom_allures || d.custom_allures, custom_alim: p.custom_alim || d.custom_alim });
+      return true;
+    }
+
     // Format courant + plans livrés + champs manquants
     function prepareRoot(raw) {
       const r = migrateToRoot(raw);
-      if (addBundledPreps(r) && r.updatedAt) r.updatedAt = Date.now();
+      const changed = addBundledPreps(r);
+      const restored = restoreLaRochelle(r);
+      if ((changed || restored) && r.updatedAt) r.updatedAt = Date.now();
       r.preps.forEach(normalizePrep);
       return r;
     }

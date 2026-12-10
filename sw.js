@@ -2,9 +2,9 @@
 // - Fichiers de l'appli : réseau d'abord (mises à jour immédiates), copie locale si pas de réseau.
 // - Librairies (versions figées, donc jamais modifiées) : copie locale d'abord.
 // - API GitHub (synchro) : jamais interceptée.
-const CACHE = 'marathon-app-v3';
+const CACHE = 'marathon-app-v4';
 
-const APP_FILES = ['./', './index.html', './plan_nantes_2027.js', './manifest.json', './iconn2.png'];
+const APP_FILES = ['./', './index.html', './plan_nantes_2027.js', './data_la_rochelle_2026.js', './manifest.json', './iconn2.png'];
 const LIBS = [
   'https://cdn.tailwindcss.com/3.4.17',
   'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js',
