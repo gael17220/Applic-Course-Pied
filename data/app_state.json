@@ -1,7 +1,7 @@
 {
   "version": 2,
   "activePrepId": "marathon-nantes-2027",
-  "updatedAt": 1796937698893,
+  "updatedAt": 1796939175525,
   "preps": [
     {
       "id": "marathon-la-rochelle-2026",
@@ -4816,12 +4816,15 @@
         "W3_Lundi_mob": true,
         "W4_Mardi_muscu_exo_2": true,
         "W4_Mardi_muscu_exo_emxi1u61jo58e": true,
-        "W3_validated": false
+        "W3_validated": false,
+        "W1_Mercredi_xmxi36tf1": true
       },
       "km": {
         "W3_Mardi_xmxi1c8ef": 6.5,
         "W3_Mardi": 0,
-        "W0_Mardi": 0
+        "W0_Mardi": 0,
+        "W1_Mercredi_xmxi36tf1": 42.5,
+        "W1_Mercredi_xmxi36tkq": 1500
       },
       "notes": {},
       "custom_details": {},
@@ -4889,6 +4892,22 @@
               }
             ],
             "key": "xmxi1c8gt"
+          }
+        ],
+        "W1_Mercredi": [
+          {
+            "kind": "bike",
+            "title": "Home trainer",
+            "detail": "1h30 endurance, 2 × 10' tempo",
+            "note": "",
+            "key": "xmxi36tf1"
+          },
+          {
+            "kind": "swim",
+            "title": "",
+            "detail": "2000 m crawl",
+            "note": "",
+            "key": "xmxi36tkq"
           }
         ]
       },
