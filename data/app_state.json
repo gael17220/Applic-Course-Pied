@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "activePrepId": "marathon-nantes-2027",
-  "updatedAt": 1796939192557,
+  "activePrepId": "marathon-la-rochelle-2026",
+  "updatedAt": 1796939387964,
   "preps": [
     {
       "id": "marathon-la-rochelle-2026",
       "name": "Marathon La Rochelle 2026",
       "startDate": "2026-08-17",
-      "currentWeekIdx": 14,
+      "currentWeekIdx": 8,
       "WEEKS_DATA": [
         {
           "bloc": "BLOC 1 :   Transition  &  Re-athlétisation",
@@ -1069,13 +1069,13 @@
         "W7_Dimanche_run": true,
         "W7_validated": true,
         "W8_Mardi_run": true,
-        "W8_Mercredi_run": true,
+        "W8_Mercredi_run": false,
         "W8_Jeudi_run": true,
         "W8_Vendredi_plio": true,
         "W8_Vendredi_muscu": true,
         "W8_Samedi_run": true,
         "W8_Dimanche_run": true,
-        "W8_validated": true,
+        "W8_validated": false,
         "W9_Mardi_run": true,
         "W9_Samedi_run": true,
         "W9_Vendredi_plio": true,
@@ -4893,7 +4893,7 @@
         ],
         "W1_Mercredi": []
       },
-      "currentWeekIdx": 1,
+      "currentWeekIdx": 0,
       "menus": [
         {
           "id": "jambesA",
