@@ -338,6 +338,10 @@
       </div>
     </div>
 
+    <!-- Choix de la préparation affichée -->
+    <div id="stats-prep-picker" class="flex gap-2 overflow-x-auto -mx-1 px-1"></div>
+    <p id="stats-prep-dates" class="text-[10px] text-textMuted"></p>
+
     <!-- Titre Course -->
     <h2 class="text-xs text-zoneEf font-bold uppercase tracking-wider flex items-center gap-2 mt-4"><i
         data-lucide="footprints" class="w-4 h-4"></i> Course à pied</h2>
@@ -415,7 +419,7 @@
     </div>
 
     <!-- Graphique Zones -->
-    <div class="bg-cardBg border border-zoneEf/30 rounded-2xl p-4 mt-4 shadow-[0_0_15px_rgba(16,185,129,0.05)]">
+    <div id="zone-card" class="bg-cardBg border border-zoneEf/30 rounded-2xl p-4 mt-4 shadow-[0_0_15px_rgba(16,185,129,0.05)]">
       <h3 class="text-sm font-bold text-white mb-1">Répartition du temps d'entraînement par zone</h3>
       <p class="text-[10px] text-textMuted mb-4">Durée prévue en minutes (selon le plan)</p>
       <div class="flex justify-between items-center gap-2 text-[9px] text-textMuted mb-4">
@@ -451,11 +455,46 @@
         <div id="alim-list" class="text-xs text-textMuted space-y-3 leading-relaxed"></div>
       </div>
     </div>
+
+    <!-- Comparaison de toutes les préparations -->
+    <div class="bg-cardBg border border-cardBorder rounded-2xl p-4 mt-4 mb-4">
+      <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-brandOrange"></i> Toutes mes préparations</h3>
+      <div id="all-preps-summary" class="space-y-2"></div>
+    </div>
   </section>
 
   <!-- VUE 5 : SAUVEGARDE -->
   <section id="view-save" class="hidden min-h-screen p-4 max-w-lg mx-auto space-y-5 pt-[calc(6rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
-    <h1 class="text-xl font-bold mb-6">Sauvegarde & Données</h1>
+    <h1 class="text-xl font-bold mb-6">Préparations & Données</h1>
+
+    <!-- Liste des préparations -->
+    <div class="bg-cardBg border border-cardBorder rounded-2xl p-5 mb-4">
+      <h3 class="text-sm font-bold text-brandOrange mb-2 flex items-center gap-2">
+        <i data-lucide="flag" class="w-4 h-4"></i> Mes préparations
+      </h3>
+      <p class="text-xs text-textMuted mb-4 leading-relaxed">Choisis la préparation affichée dans le calendrier et la vue semaine. Les données de chaque préparation sont conservées.</p>
+      <div id="preps-list" class="space-y-2"></div>
+    </div>
+
+    <!-- Synchronisation GitHub -->
+    <div class="bg-cardBg border border-cardBorder rounded-2xl p-5 mb-4">
+      <h3 class="text-sm font-bold text-[#3B82F6] mb-2 flex items-center gap-2">
+        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Synchronisation GitHub
+      </h3>
+      <p class="text-xs text-textMuted mb-3 leading-relaxed">
+        Chaque modification est envoyée automatiquement dans le fichier <code class="text-white">data/app_state.json</code> (branche <code class="text-white">data</code>) de ton dépôt GitHub, et récupérée à l'ouverture de l'appli sur tes autres appareils.
+      </p>
+      <div id="sync-setup" class="space-y-2">
+        <input type="password" id="gh-token-input" placeholder="Colle ta clé GitHub (github_pat_...)" autocomplete="off"
+          class="w-full bg-[#0A0A0A] border border-[#262626] rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#3B82F6]">
+        <button onclick="saveToken()" class="w-full bg-[#3B82F6] text-white text-sm font-bold py-3 rounded-xl">Activer la synchronisation</button>
+      </div>
+      <div id="sync-active" class="hidden space-y-2">
+        <button onclick="syncNow(true)" class="w-full bg-[#262626] hover:bg-[#333] text-white text-sm font-bold py-3 rounded-xl">Synchroniser maintenant</button>
+        <button onclick="clearToken()" class="w-full text-textMuted text-xs py-2">Désactiver la synchronisation sur cet appareil</button>
+      </div>
+      <p id="sync-status" class="text-[11px] text-textMuted mt-3"></p>
+    </div>
 
     <div class="bg-cardBg border border-cardBorder rounded-2xl p-5 mb-4">
       <h3 class="text-sm font-bold text-brandOrange mb-2 flex items-center gap-2">
@@ -477,7 +516,7 @@
       </h3>
       <p class="text-xs text-textMuted mb-4 leading-relaxed">
         Restaure tes données à partir d'un fichier de sauvegarde JSON.
-        <br><span class="text-zoneVma font-bold">Attention :</span> Cela écrasera tes données actuelles.
+        <br><span class="text-zoneVma font-bold">Attention :</span> une sauvegarde complète écrase toutes tes données. Une ancienne sauvegarde (avant les multi-prépas) remplace seulement la prépa Marathon La Rochelle 2026.
       </p>
       <label
         class="w-full bg-[#262626] hover:bg-[#333] text-white text-sm font-bold py-3 rounded-xl transition-colors flex justify-center items-center cursor-pointer">
@@ -493,7 +532,7 @@
       class="max-w-lg mx-auto px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 flex items-center justify-center gap-2.5 cursor-pointer active:opacity-70 transition-opacity"
       onclick="switchView('calendar')">
       <i data-lucide="footprints" class="w-4 h-4 text-zoneEf"></i>
-      <span class="text-sm font-bold tracking-widest uppercase text-white">Préparation Marathon</span>
+      <span class="text-sm font-bold tracking-widest uppercase text-white truncate" id="header-title">Préparation Marathon</span>
       <i data-lucide="flag" class="w-4 h-4 text-brandOrange"></i>
     </div>
   </header>
@@ -516,7 +555,7 @@
       </button>
       <button onclick="switchView('save')" class="flex flex-col items-center gap-1.5 px-2 nav-inactive" id="nav-save">
         <i data-lucide="database" class="w-6 h-6"></i>
-        <span class="text-[10px] font-medium">Data</span>
+        <span class="text-[10px] font-medium">Prépas</span>
       </button>
     </div>
   </nav>
@@ -524,13 +563,6 @@
 
   <script>
 
-    let state = JSON.parse(localStorage.getItem('app_state'));
-    if (state) {
-      state.checks = state.checks || {};
-      state.km = state.km || {};
-      state.notes = state.notes || {};
-      state.custom_details = state.custom_details || {};
-    }
 
     const baseMobility = [
       { exo: "Position dos creux/dos rond", rep: "10 de chaque" },
@@ -1490,2194 +1522,142 @@
   }
 };
 
-    if (state) {
-      state.MUSCU_DATA = NEW_MUSCU_DATA;
-      state.WEEKS_DATA = NEW_WEEKS_DATA;
-    }
+    // ===== MODÈLE MULTI-PRÉPARATIONS =====
+    // root = { version: 2, activePrepId, updatedAt, preps: [prep, ...] }
+    // prep = { id, name, startDate (AAAA-MM-JJ, un lundi), WEEKS_DATA, MUSCU_DATA,
+    //          checks, km, notes, custom_details, custom_allures, custom_alim, zones? }
+    const STORAGE_KEY = 'app_state';
 
-    if (!localStorage.getItem('migrated_data3')) {
-      state = {
-  "currentWeekIdx": 2,
-  "checks": {
-    "W1_Dimanche_run": true,
-    "W0_Mardi_run": true,
-    "W0_Mercredi_run": true,
-    "W0_Jeudi_run": true,
-    "W0_Dimanche_run": true,
-    "W0_Dimanche_muscu": true,
-    "W0_Dimanche_mob": false,
-    "W1_Lundi_mob": true,
-    "W1_Mardi_run": true,
-    "W1_Mardi_muscu": true,
-    "W1_Mardi_mob": true,
-    "W1_Mercredi_run": true,
-    "W1_Mercredi_mob": true,
-    "W1_Jeudi_run": true,
-    "W1_Jeudi_mob": true,
-    "W1_Vendredi_plio": true,
-    "W1_Vendredi_muscu": true,
-    "W1_Samedi_run": true,
-    "W1_Samedi_muscu": true,
-    "W1_Samedi_mob": true,
-    "W1_Dimanche_mob": true,
-    "W1_validated": true,
-    "W0_validated": true,
-    "W0_Lundi_mob": true,
-    "W0_Dimanche_muscu_exo_0": true,
-    "W0_Dimanche_muscu_exo_1": true,
-    "W2_Lundi_mob": true,
-    "W2_Lundi_run": false
-  },
-  "km": {
-    "W1_Dimanche": 14,
-    "W0_Mardi": 5,
-    "W0_Mercredi": 6.4,
-    "W0_Jeudi": 7,
-    "W0_Dimanche": 11,
-    "W1_Mardi": 7,
-    "W1_Mercredi": 6.4,
-    "W1_Jeudi": 10,
-    "W1_Samedi": 6.5
-  },
-  "notes": {
-    "W1_Samedi_run": "Très bon en bpm"
-  },
-  "custom_details": {
-    "W2_Mardi_detail": "20' EF + 12' prog (6'30/km → 4'15/km) + 8 x 400m A10 (1' EF récup) + 10' EF",
-    "W3_Mardi_detail": "20' EF + 10 x 15\" sprint (récup descente marchée) + 5' EF + 10 x 30\"/30\" A5 + 10' EF"
-  },
-  "migrated_v6": true,
-  "MUSCU_DATA": {
-    "Lundi": {
-      "muscle": "Repos",
-      "exos": [],
-      "exec": "",
-      "mob_exos": [
-        {
-          "exo": "Position dos creux/dos rond",
-          "rep": "10 de chaque"
-        },
-        {
-          "exo": "Étirement psoas",
-          "rep": "10 par jambe"
-        },
-        {
-          "exo": "Massage pistolet masseur",
-          "rep": "1-2 min par muscle"
-        },
-        {
-          "exo": "Respiration profonde et lente ventre puis torse",
-          "rep": "10 cycles"
-        },
-        {
-          "exo": "Roulage de dos debout",
-          "rep": "5"
-        }
-      ]
-    },
-    "Mardi": {
-      "muscle": "Abdos",
-      "exos": [
-        "Crunchs lestés",
-        "Rotation bassin",
-        "Plank to Bear transition"
-      ],
-      "exec": "3 séries | 15 rep | 1'30 entre séries & exos | Montée rapide – Maintien 1s – Descente 2s (2-1-X-0)",
-      "mob_exos": [
-        {
-          "exo": "Position dos creux/dos rond",
-          "rep": "10 de chaque"
-        },
-        {
-          "exo": "Étirement psoas",
-          "rep": "10 par jambe"
-        },
-        {
-          "exo": "Massage pistolet masseur",
-          "rep": "1-2 min par muscle"
-        },
-        {
-          "exo": "Respiration profonde et lente ventre puis torse",
-          "rep": "10 cycles"
-        },
-        {
-          "exo": "Roulage de dos debout",
-          "rep": "5"
-        }
-      ]
-    },
-    "Mercredi": {
-      "muscle": "Triceps",
-      "exos": [
-        "Tirage élastique",
-        "Dips",
-        "Pompes mains serrées"
-      ],
-      "exec": "3 séries | 8-12 rep | 1'45 entre séries – 1'30 entre exos | Montée rapide – Maintien 1s – Descente 2s (2-1-X-0)",
-      "mob_exos": [
-        {
-          "exo": "Position dos creux/dos rond",
-          "rep": "10 de chaque"
-        },
-        {
-          "exo": "Étirement psoas",
-          "rep": "10 par jambe"
-        },
-        {
-          "exo": "Massage pistolet masseur",
-          "rep": "1-2 min par muscle"
-        },
-        {
-          "exo": "Respiration profonde et lente ventre puis torse",
-          "rep": "10 cycles"
-        },
-        {
-          "exo": "Roulage de dos debout",
-          "rep": "5"
-        }
-      ]
-    },
-    "Jeudi": {
-      "muscle": "Épaules",
-      "exos": [
-        "Position aigle",
-        "Élévations Latérales",
-        "Développé militaire"
-      ],
-      "exec": "3 séries | 8-12 rep | 1'45 entre séries – 1'30 entre exos | Montée rapide – Maintien 1s – Descente 2s (2-1-X-0)",
-      "mob_exos": [
-        {
-          "exo": "Position dos creux/dos rond",
-          "rep": "10 de chaque"
-        },
-        {
-          "exo": "Étirement psoas",
-          "rep": "10 par jambe"
-        },
-        {
-          "exo": "Massage pistolet masseur",
-          "rep": "1-2 min par muscle"
-        },
-        {
-          "exo": "Respiration profonde et lente ventre puis torse",
-          "rep": "10 cycles"
-        },
-        {
-          "exo": "Roulage de dos debout",
-          "rep": "5"
-        }
-      ]
-    },
-    "Vendredi": {
-      "muscle": "Dos",
-      "exos": [
-        "Tractions ou Rowing",
-        "Fermer les omoplates en position aigle"
-      ],
-      "exec": "3 séries | 8-12 rep | 1'45 entre séries – 1'30 entre exos | Montée rapide – Maintien 1s – Descente 2s (2-1-X-0)",
-      "mob_exos": [
-        {
-          "exo": "Position dos creux/dos rond",
-          "rep": "10 de chaque"
-        },
-        {
-          "exo": "Étirement psoas",
-          "rep": "10 par jambe"
-        },
-        {
-          "exo": "Massage pistolet masseur",
-          "rep": "1-2 min par muscle"
-        },
-        {
-          "exo": "Respiration profonde et lente ventre puis torse",
-          "rep": "10 cycles"
-        },
-        {
-          "exo": "Roulage de dos debout",
-          "rep": "5"
-        }
-      ],
-      "plio_exos": [
-        {
-          "name": "Proprioception par jambe",
-          "sets": [
-            "1'",
-            "1'30",
-            "2'"
-          ],
-          "recup": null
-        },
-        {
-          "name": "Squats par jambe",
-          "sets": [
-            "10",
-            "15",
-            "10"
-          ],
-          "recup": null
-        },
-        {
-          "name": "Squats complet",
-          "sets": [
-            "10",
-            "10",
-            "10"
-          ],
-          "recup": "1'"
-        },
-        {
-          "name": "Corde à sauter, lesté",
-          "sets": [
-            "50",
-            "50",
-            "50"
-          ],
-          "recup": "45\""
-        },
-        {
-          "name": "Squats, lesté",
-          "sets": [
-            "10",
-            "10",
-            "10"
-          ],
-          "recup": "1'30"
-        },
-        {
-          "name": "Calf raises, lesté",
-          "sets": [
-            "15",
-            "20",
-            "25"
-          ],
-          "recup": null
-        },
-        {
-          "name": "Fentes sautées",
-          "sets": [
-            "10",
-            "10",
-            "10"
-          ],
-          "recup": "1'30"
-        }
-      ]
-    },
-    "Samedi": {
-      "muscle": "Pecs",
-      "exos": [
-        "Bench",
-        "Dips",
-        "Pompes serrées"
-      ],
-      "exec": "3 séries | 8-12 rep | 1'45 entre séries – 1'30 entre exos | Montée rapide – Maintien 1s – Descente 2s (2-1-X-0)",
-      "mob_exos": [
-        {
-          "exo": "Position dos creux/dos rond",
-          "rep": "10 de chaque"
-        },
-        {
-          "exo": "Étirement psoas",
-          "rep": "10 par jambe"
-        },
-        {
-          "exo": "Massage pistolet masseur",
-          "rep": "1-2 min par muscle"
-        },
-        {
-          "exo": "Respiration profonde et lente ventre puis torse",
-          "rep": "10 cycles"
-        },
-        {
-          "exo": "Roulage de dos debout",
-          "rep": "5"
-        }
-      ]
-    },
-    "Dimanche": {
-      "muscle": "Biceps",
-      "exos": [
-        "Biceps curls longue barre",
-        "Biceps marteau"
-      ],
-      "exec": "3 séries | 8-12 rep | 1'45 entre séries – 1'30 entre exos | Montée rapide – Maintien 1s – Descente 2s (2-1-X-0)",
-      "mob_exos": [
-        {
-          "exo": "Position dos creux/dos rond",
-          "rep": "10 de chaque"
-        },
-        {
-          "exo": "Étirement psoas",
-          "rep": "10 par jambe"
-        },
-        {
-          "exo": "Massage pistolet masseur",
-          "rep": "1-2 min par muscle"
-        },
-        {
-          "exo": "Respiration profonde et lente ventre puis torse",
-          "rep": "10 cycles"
-        },
-        {
-          "exo": "Roulage de dos debout",
-          "rep": "5"
-        }
-      ]
-    }
-  },
-  "WEEKS_DATA": [
-    {
-      "bloc": "BLOC 1 :   Transition  &  Re-athlétisation",
-      "week": "Semaine 1",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "17/08"
-        },
-        "Mardi": {
-          "type": "VMA/Vitesse",
-          "detail": "\"20' EF + 10 x (30\"\" A10 + 30\"\" EF) + 10' EF\"",
-          "date": "18/08"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "45' EF",
-          "date": "19/08",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Seuil/Spécifique",
-          "detail": "20' EF + 2 x 8' 4'20/km (récup 2' EF) + 10' EF",
-          "date": "20/08",
-          "note": "sur tapis, facile, sous la chaleur"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Pliométrie + mobilité",
-          "date": "21/08"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "40' EF",
-          "date": "22/08",
-          "note": "pas fait pas le temps"
-        },
-        "Dimanche": {
-          "type": "EF",
-          "detail": "1h10 EF",
-          "date": "23/08"
-        }
-      },
-      "name": "Transition & Re-athlétisation 1"
-    },
-    {
-      "bloc": "BLOC 1 :   Transition  &  Re-athlétisation",
-      "week": "Semaine 2",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "24/08"
-        },
-        "Mardi": {
-          "type": "VMA/Vitesse",
-          "detail": "\"20' EF + 2 x (8 x (30\"\" A10 (3'35) + 30\"\" EF) + 10' EF\"",
-          "date": "25/08",
-          "note": "pas fait, ostéo"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "45' EF",
-          "date": "26/08",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Allure Marathon",
-          "detail": "20' EF + 3 x 6' A42 (récup 2' EF) + 10' EF",
-          "date": "27/08",
-          "note": "c'était dur, mal au bide + chaleur"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Pliométrie + mobilité",
-          "date": "28/08"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "40' EF",
-          "date": "29/08"
-        },
-        "Dimanche": {
-          "type": "Allure Marathon",
-          "detail": "1h10 EF + 2 x 5' A42 (récup 2' EF) + 10' EF",
-          "date": "30/08",
-          "note": "manger + boire"
-        }
-      },
-      "name": "Transition & Re-athlétisation 2"
-    },
-    {
-      "bloc": "BLOC 2 :   Préparation Générale",
-      "week": "Semaine 3",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "31/08"
-        },
-        "Mardi": {
-          "type": "Seuil/Spécifique",
-          "detail": "\"20' EF + 12' prog (6'30/km → 4'15/km) + 8 x 400m A10 (1' EF récup) + 10' EF\"",
-          "date": "01/09",
-          "note": "faire glycogène bas"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "45' EF",
-          "date": "02/09",
-          "note": "prendre BCAA"
-        },
-        "Jeudi": {
-          "type": "Allure Marathon",
-          "detail": "20' EF + 3 x (1km A42 + 1'15 EF + 1km A21 + 1'40 EF) + 10' EF",
-          "date": "03/09",
-          "note": "manger + boire, BCAA"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Pliométrie + mobilité",
-          "date": "04/09"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "45' EF",
-          "date": "05/09"
-        },
-        "Dimanche": {
-          "type": "Seuil/Spécifique",
-          "detail": "1h35 prog (6'30 → 6' au milieu → 15' dernières 4'55)",
-          "date": "06/09"
-        }
-      },
-      "name": "Réveiller la VMA et le recyclage du lactate"
-    },
-    {
-      "bloc": "BLOC 2 :   Préparation Générale",
-      "week": "Semaine 4",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "07/09"
-        },
-        "Mardi": {
-          "type": "VMA/Vitesse",
-          "detail": "\"20' EF + 10 x 15\"\" sprint (récup descente marchée) + 5' EF + 10 x 30\"\"/30\"\" A5 + 10' EF\"",
-          "date": "08/09",
-          "note": "faire glycogène bas"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "50' EF",
-          "date": "09/09",
-          "note": "prendre BCAA"
-        },
-        "Jeudi": {
-          "type": "Seuil/Spécifique",
-          "detail": "20' EF + 2 x (9' à 4'30 + 1'30 EF + 5' A10) 4' EF récup entre + 10' EF",
-          "date": "10/09"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Pliométrie + mobilité",
-          "date": "11/09"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "50' EF",
-          "date": "12/09"
-        },
-        "Dimanche": {
-          "type": "Allure Marathon",
-          "detail": "1h EF + 3 x (2000m A42 + 1000m 5'30) + 10' EF",
-          "date": "13/09",
-          "note": "manger + boire,  BCAA"
-        }
-      },
-      "name": "Puissance musculaire et Seuil Mixte"
-    },
-    {
-      "bloc": "BLOC 2 :   Préparation Générale",
-      "week": "Semaine 5",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "14/09"
-        },
-        "Mardi": {
-          "type": "Vitesse Chill",
-          "detail": "1h EF + 5 x 100m prog + 10' EF",
-          "date": "15/09"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "40' EF",
-          "date": "16/09",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Allure Marathon",
-          "detail": "20' EF + 15' A42 + 10' EF",
-          "date": "17/09"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Pliométrie + mobilité",
-          "date": "18/09"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "40' EF",
-          "date": "19/09"
-        },
-        "Dimanche": {
-          "type": "EF",
-          "detail": "1h30 EF",
-          "date": "20/09"
-        }
-      },
-      "name": "Assimilation/ Repos"
-    },
-    {
-      "bloc": "BLOC 3 :   Spécifique Semi-Marathon  &  Seuil",
-      "week": "Semaine 6",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "21/09"
-        },
-        "Mardi": {
-          "type": "VMA/Vitesse",
-          "detail": "20' EF + 10 x 400m A10 (1' EF récup) + 10' EF",
-          "date": "22/09"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "50' EF",
-          "date": "23/09",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Seuil/Spécifique",
-          "detail": "20' EF + 3 x (9' à 4'20/km + 1'30 EF + 5' A10 + 3'30 EF) + 10' EF",
-          "date": "24/09"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Pliométrie + mobilité",
-          "date": "25/09"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "45' EF",
-          "date": "26/09"
-        },
-        "Dimanche": {
-          "type": "Allure Marathon",
-          "detail": "1h15 EF + 3 x (2000m A42 + 1000m EF) + 10' EF",
-          "date": "27/09",
-          "note": "manger + boire,  BCAA"
-        }
-      },
-      "name": "Introduction aux changements d'allures"
-    },
-    {
-      "bloc": "BLOC 3 :   Spécifique Semi-Marathon  &  Seuil",
-      "week": "Semaine 7",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "28/09"
-        },
-        "Mardi": {
-          "type": "VMA/Vitesse",
-          "detail": "20' EF + 6 x 800m A10 (2' EF récup) + 10' EF",
-          "date": "29/09"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "50' EF",
-          "date": "30/09",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Seuil/Spécifique",
-          "detail": "20' EF + 4 x (1000m A42 + 1'15 EF + 1000m A21 + 1'40 EF) + 10' EF",
-          "date": "01/10"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Pliométrie + mobilité",
-          "date": "02/10"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "50' EF",
-          "date": "03/10"
-        },
-        "Dimanche": {
-          "type": "Allure Marathon",
-          "detail": "1h EF + 2 x (4000m A42 + 1000m à 5'30/km) + 10' EF",
-          "date": "04/10",
-          "note": "manger + boire,  BCAA"
-        }
-      },
-      "name": "Le \"Lactate Shuttle\""
-    },
-    {
-      "bloc": "BLOC 3 :   Spécifique Semi-Marathon  &  Seuil",
-      "week": "Semaine 8",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "05/10"
-        },
-        "Mardi": {
-          "type": "Seuil/Spécifique",
-          "detail": "20' EF + 4 x 8' A21 (2' EF récup) + 10' EF",
-          "date": "06/10"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "55' EF",
-          "date": "07/10",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Seuil/Spécifique",
-          "detail": "20' EF + 30' à 4'30/km + 3' EF + 15' A42 + 10' EF",
-          "date": "08/10"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Pliométrie + mobilité",
-          "date": "09/10"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "50' EF",
-          "date": "10/10"
-        },
-        "Dimanche": {
-          "type": "Allure Marathon",
-          "detail": "1h20 EF + 3 x (3000m A42 + 1000m à 5'30/km) + 10' EF",
-          "date": "11/10",
-          "note": "manger + boire,  BCAA"
-        }
-      },
-      "name": "Le seuil de Seiler & L'endurance longue"
-    },
-    {
-      "bloc": "BLOC 3 :   Spécifique Semi-Marathon  &  Seuil",
-      "week": "Semaine 9",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "12/10"
-        },
-        "Mardi": {
-          "type": "Vitesse Chill",
-          "detail": "40' EF + 6 sprints prog 15s + 10' EF",
-          "date": "13/10"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "40' EF",
-          "date": "14/10",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Allure Marathon",
-          "detail": "15' EF + 2 x 10' A42 (2' EF récup) + 10' EF",
-          "date": "15/10",
-          "note": "manger + boire, BCAA"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Repos + mobilité",
-          "date": "16/10"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "45' EF",
-          "date": "17/10"
-        },
-        "Dimanche": {
-          "type": "EF",
-          "detail": "1h15 EF",
-          "date": "18/10"
-        }
-      },
-      "name": "Assimilation/ Repos"
-    },
-    {
-      "bloc": "Bloc 4 :   Spécifique Marathon  &  Pics de Volume",
-      "week": "Semaine 10",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "19/10"
-        },
-        "Mardi": {
-          "type": "VMA/Vitesse",
-          "detail": "20' EF + 12 x 400m A10 (1' EF récup) + 10' EF",
-          "date": "20/10"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "50' EF",
-          "date": "21/10",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Allure Marathon",
-          "detail": "25' EF + 6 x (1000m A42 + 1000m 5'30/km) + 10' EF",
-          "date": "22/10",
-          "note": "manger + boire, BCAA"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Pliométrie + mobilité",
-          "date": "23/10"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "50' EF",
-          "date": "24/10"
-        },
-        "Dimanche": {
-          "type": "Allure Marathon",
-          "detail": "1h15 EF + 3 x (3000m A42 + 1000m à 5'30/km) + 10' EF",
-          "date": "25/10",
-          "note": "manger + boire,  BCAA"
-        }
-      },
-      "name": "Introduction au volume spécifique"
-    },
-    {
-      "bloc": "Bloc 4 :   Spécifique Marathon  &  Pics de Volume",
-      "week": "Semaine 11",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "26/10"
-        },
-        "Mardi": {
-          "type": "Seuil/Spécifique",
-          "detail": "20' EF + 3 x 2000m A21 (3' EF récup) + 10' EF",
-          "date": "27/10"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "55' EF",
-          "date": "28/10",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Allure Marathon",
-          "detail": "20' EF + 3 x (9' A42 + 1'30 EF + 5' A10 + 3'30 EF) + 10' EF",
-          "date": "29/10",
-          "note": "manger + boire, BCAA"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Pliométrie + mobilité",
-          "date": "30/10"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "50' EF",
-          "date": "31/10"
-        },
-        "Dimanche": {
-          "type": "Vitesse Chill",
-          "detail": "2h30 à 6'05/km avec 15 dernières minutes autour de 5'00/km",
-          "date": "01/11"
-        }
-      },
-      "name": "Résistance musculaire et Seuil"
-    },
-    {
-      "bloc": "Bloc 4 :   Spécifique Marathon  &  Pics de Volume",
-      "week": "Semaine 12",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "02/11"
-        },
-        "Mardi": {
-          "type": "VMA/Vitesse",
-          "detail": "20' EF + 4 x 1500 A10 (3' récup) + 10' EF",
-          "date": "03/11"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "1h EF",
-          "date": "04/11",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Allure Marathon",
-          "detail": "35' EF + 10km A42 + 1km EF + 8km A42+ (4'05-4'10/km) + 10' EF (C'est une séance test)",
-          "date": "05/11",
-          "note": "manger + boire, BCAA"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Pliométrie légère + mobilité",
-          "date": "06/11"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "45' EF",
-          "date": "07/11"
-        },
-        "Dimanche": {
-          "type": "Allure Marathon",
-          "detail": "15km EF + 10km A42 + 5km EF chill + 10' EF",
-          "date": "08/11",
-          "note": "manger + boire,  BCAA"
-        }
-      },
-      "name": "La séance \"Spécial Bloc\""
-    },
-    {
-      "bloc": "Bloc 4 :   Spécifique Marathon  &  Pics de Volume",
-      "week": "Semaine 13",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "09/11"
-        },
-        "Mardi": {
-          "type": "Vitesse Chill",
-          "detail": "40' EF + 5 sprints prog 15s + 10' EF",
-          "date": "10/11"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "45' EF",
-          "date": "11/11",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Allure Marathon",
-          "detail": "20' EF + 3 x 2000 A42 (2' EF récup) + 10' EF",
-          "date": "12/11",
-          "note": "manger + boire, BCAA"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "13/11"
-        },
-        "Samedi": {
-          "type": "Vitesse Chill",
-          "detail": "35' EF + 3 sprints très prog de 15s + 10' EF",
-          "date": "14/11"
-        },
-        "Dimanche": {
-          "type": "Allure Marathon",
-          "detail": "21km A42 (séance test) + 10' EF",
-          "date": "15/11",
-          "note": "manger + boire,  BCAA"
-        }
-      },
-      "name": "Le Semi de validation"
-    },
-    {
-      "bloc": "Bloc 5 :   L'Affûtage",
-      "week": "Semaine 14",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "16/11"
-        },
-        "Mardi": {
-          "type": "VMA/Vitesse",
-          "detail": "20' EF + 8 x 400m A10 (récup 1' EF) + 10' EF",
-          "date": "17/11"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "40' EF",
-          "date": "18/11",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Allure Marathon",
-          "detail": "20' EF + 3 x 2000 A42 (2' EF récup) + 10' EF",
-          "date": "19/11",
-          "note": "manger + boire"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Mobilité",
-          "date": "20/11"
-        },
-        "Samedi": {
-          "type": "EF",
-          "detail": "40' EF",
-          "date": "21/11"
-        },
-        "Dimanche": {
-          "type": "Allure Marathon",
-          "detail": "50' EF + 3000m A42 + 10' EF",
-          "date": "22/11",
-          "note": "manger + boire"
-        }
-      },
-      "name": "Début de la décharge (~40% de volume en moins)"
-    },
-    {
-      "bloc": "Bloc 5 :   L'Affûtage",
-      "week": "Semaine 15",
-      "days": {
-        "Lundi": {
-          "type": "Repos",
-          "detail": "REPOS",
-          "date": "23/11"
-        },
-        "Mardi": {
-          "type": "Allure Marathon",
-          "detail": "15' EF + 3 x 1000M A42 (récup 2' EF) + 10' EF",
-          "date": "24/11",
-          "note": "manger + boire"
-        },
-        "Mercredi": {
-          "type": "EF",
-          "detail": "30' EF",
-          "date": "25/11",
-          "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-        },
-        "Jeudi": {
-          "type": "Vitesse Chill",
-          "detail": "15' EF + 8 x (1' A42 + 1' EF) + 10' EF",
-          "date": "26/11"
-        },
-        "Vendredi": {
-          "type": "Repos",
-          "detail": "Mobilité",
-          "date": "27/11"
-        },
-        "Samedi": {
-          "type": "Vitesse Chill",
-          "detail": "20' EF + 3 sprints très prog 100m + 10' EF",
-          "date": "28/11"
-        },
-        "Dimanche": {
-          "type": "Marathon La Rochelle !!",
-          "detail": "",
-          "date": "29/11"
-        }
-      },
-      "name": "La semaine de course (~60% de volume en moins)"
-    }
-  ]
-};
-      localStorage.setItem('migrated_data3', 'true');
-      localStorage.setItem('app_state', JSON.stringify(state));
-    }
+    // Minutes par zone (prévu au plan) pour la prépa Marathon La Rochelle 2026
+    const PREP1_ZONES = {
+      z1: [224, 253, 246.75, 254.5, 270, 283.75, 253.67, 266, 239, 262, 324, 333.25, 186, 214, 124],
+      z2: [16, 28, 39.75, 60, 15, 52.5, 62, 99.75, 20, 113.25, 42, 85, 114.75, 38.25, 200.05],
+      z3: [5, 8, 23.33, 17.5, 2, 29.67, 33.08, 32, 1.5, 17.6, 38.2, 54.8, 2, 11.73, 1]
+    };
 
-    if (!localStorage.getItem('patch_note_0109')) {
-      state.notes = state.notes || {};
-      state.notes['W2_Mardi_run'] = "C'était un peu dur mais bonnes sensations. Je suis allé un peu vite trop vite au début";
-      localStorage.setItem('patch_note_0109', 'true');
-      localStorage.setItem('app_state', JSON.stringify(state));
-    }
-
-    if (!localStorage.getItem('migrated_data_sauvegardeCAP')) {
-      state = {
-        "currentWeekIdx": 6,
-        "checks": {
-          "W1_Dimanche_run": true,
-          "W0_Mardi_run": true,
-          "W0_Mercredi_run": true,
-          "W0_Jeudi_run": true,
-          "W0_Dimanche_run": true,
-          "W0_Dimanche_muscu": true,
-          "W0_Dimanche_mob": false,
-          "W1_Lundi_mob": true,
-          "W1_Mardi_run": true,
-          "W1_Mardi_muscu": true,
-          "W1_Mardi_mob": true,
-          "W1_Mercredi_run": true,
-          "W1_Mercredi_mob": true,
-          "W1_Jeudi_run": true,
-          "W1_Jeudi_mob": true,
-          "W1_Vendredi_plio": true,
-          "W1_Vendredi_muscu": true,
-          "W1_Samedi_run": true,
-          "W1_Samedi_muscu": true,
-          "W1_Samedi_mob": true,
-          "W1_Dimanche_mob": true,
-          "W1_validated": true,
-          "W0_validated": true,
-          "W0_Lundi_mob": true,
-          "W0_Dimanche_muscu_exo_0": true,
-          "W0_Dimanche_muscu_exo_1": true,
-          "W2_Lundi_mob": true,
-          "W2_Lundi_run": false,
-          "W2_Vendredi_muscu": true,
-          "W2_Vendredi_plio": true,
-          "W2_Mardi_muscu": true,
-          "W2_Mercredi_muscu": false,
-          "W2_Mercredi_mob": true,
-          "W2_Mardi_mob": true,
-          "W2_Jeudi_muscu": true,
-          "W2_Samedi_muscu": true,
-          "W2_Dimanche_muscu": true,
-          "W2_Mardi_run": true,
-          "W2_Mercredi_run": true,
-          "W2_Jeudi_run": true,
-          "W2_Samedi_run": true,
-          "W2_Samedi_mob": true,
-          "W2_Dimanche_run": true,
-          "W2_validated": true,
-          "W2_Dimanche_mob": true,
-          "W2_Dimanche_mob_exo_4": true,
-          "W2_Dimanche_mob_exo_1": true,
-          "W2_Dimanche_mob_exo_0": true,
-          "W3_Lundi_mob": true,
-          "W3_Vendredi_muscu": true,
-          "W3_Mardi_run": true,
-          "W3_Mercredi_run": true,
-          "W3_Mercredi_mob": true,
-          "W3_Jeudi_run": true,
-          "W3_Jeudi_mob": true,
-          "W3_Jeudi_mob_exo_4": true,
-          "W3_Jeudi_mob_exo_3": false,
-          "W3_Jeudi_mob_exo_2": false,
-          "W3_Jeudi_mob_exo_1": true,
-          "W3_Jeudi_mob_exo_0": true,
-          "W3_Vendredi_plio": true,
-          "W3_Mardi_muscu": true,
-          "W3_Samedi_run": true,
-          "W3_Dimanche_run": true,
-          "W3_validated": true,
-          "W4_Lundi_mob_exo_0": true,
-          "W4_Lundi_mob": true,
-          "W4_Mardi_run": true,
-          "W4_Mardi_mob": true,
-          "W4_Mercredi_run": true,
-          "W4_Mardi_muscu": true,
-          "W4_Mercredi_mob": true,
-          "W4_Jeudi_run": true,
-          "W4_Vendredi_plio": true,
-          "W4_Vendredi_mob": true,
-          "W4_Vendredi_muscu": true,
-          "W4_Samedi_run": true,
-          "W4_Dimanche_run": true,
-          "W4_validated": true,
-          "W4_Dimanche_mob": true,
-          "W5_Mardi_run": true,
-          "W5_Mercredi_run": true,
-          "W5_Jeudi_run": true,
-          "W5_Mercredi_mob": true,
-          "W5_Vendredi_plio": true,
-          "W5_Samedi_run": true,
-          "W5_Dimanche_run": true,
-          "W5_validated": true,
-          "W5_Vendredi_muscu": true,
-          "W5_Dimanche_mob": true,
-          "W6_Mardi_run": true,
-          "W6_Mercredi_run": true
-        },
-        "km": {
-          "W1_Dimanche": 14,
-          "W0_Mardi": 5,
-          "W0_Mercredi": 6.4,
-          "W0_Jeudi": 7,
-          "W0_Dimanche": 11,
-          "W1_Mardi": 7,
-          "W1_Mercredi": 6.4,
-          "W1_Jeudi": 10,
-          "W1_Samedi": 6.5,
-          "W2_Mardi": 11,
-          "W2_Mercredi": 7.1,
-          "W2_Jeudi": 11,
-          "W2_Samedi": 7.07,
-          "W2_Dimanche": 16.7,
-          "W3_Mardi": 9.5,
-          "W3_Mercredi": 7.7,
-          "W3_Jeudi": 13.08,
-          "W3_Samedi": 7.7,
-          "W3_Dimanche": 18.2,
-          "W4_Mardi": 9.3,
-          "W4_Mercredi": 5.88,
-          "W4_Jeudi": 9.05,
-          "W4_Samedi": 6.2,
-          "W4_Dimanche": 14.7,
-          "W5_Mardi": 10.1,
-          "W5_Mercredi": 7.44,
-          "W5_Jeudi": 17.1,
-          "W5_Samedi": 7,
-          "W5_Dimanche": 20.78,
-          "W6_Mardi": 10.3,
-          "W6_Mercredi": 7.53
-        },
-        "notes": {
-          "W1_Samedi_run": "Très bon en bpm",
-          "W2_Mardi_run": "C'était un peu dur mais bonnes sensations. Je suis allé un peu vite trop vite au début",
-          "W2_Mercredi_run": "prendre BCAA, manger pâte de fruits après 25 min, trop tôt je crois parce que 'etais bien quand même \n",
-          "W2_Jeudi_run": "Dernière série très dure, fais que 500m sur A21, très envie de toilette \n",
-          "W2_Dimanche_run": "Bien mangé bien bu, bien digéré . un peu dur la fin il faisait chaud ",
-          "W3_Mardi_run": "faire glycogène bas, c'était dur les sprints mais après tres bonnes sensations soir le 30/30",
-          "W3_Mercredi_run": "prendre BCAA, ça a bien été, pas de pâtes de fruits, full low glucose ",
-          "W3_Jeudi_run": "Première série compliquée, beaucoup de courbatures de mardi. Deuxième série plutôt à l'aise. Temps bien respectés",
-          "W3_Samedi_run": "Facile\n",
-          "W3_Dimanche_run": "manger + boire,  BCAA,  c'était très dur a tenir les 2000m, lendemain de soirée. J'ai aps pris la dernière pâte de fruit a 1h15. Mais sinon c'est bon niveau alimentation+boisson bien digéré ",
-          "W4_Mardi_run": "Visite de Marseille, un peu de d+",
-          "W4_Jeudi_run": "Baignade après les 15' puis j'ai refais 15 min derrière, 50' en tout ",
-          "W4_Samedi_run": "122 BPM de moyenne, a l'aise ",
-          "W4_Dimanche_run": "Bien mangé bien bu a 80g glucide/heure",
-          "W5_Mardi_run": "Mauvaises sensations, je me sentais fatigué et pas de puissance alors que c'est le retour de semaine de récup, ça me t'irait un peu au psoas et tendons. Rien de grave non plus mais souffle court ",
-          "W5_Mercredi_run": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez. Les respi ça va un peu mieux au fur et à mesure mais ça reste dur, je ralentis a 7min/km pour bien tenir les 10\" sans air ",
-          "W5_Jeudi_run": "Pas très bien dormi, les 9' c'était nickel niveau allure, les 5' A10 c'était compliqué, j'étais a 3'45 /km et 3'50 le dernier, pas simple simple. Une pâte de fruit sur cette séance ",
-          "W5_Dimanche_run": "manger + boire,  BCAA. Pour manger ça s'est très bien passé j'ai juste oublié la dernière patte de fruits à 1h45. J'ai eu des très bonnes sensations, l'allure était un peu compliqué à tenir à certains moments mais ça l'a fait jusqu'au bout sans trop trop de difficultés. ",
-          "W6_Mardi_run": "Assez à l'aise \n"
-        },
-        "custom_details": {
-          "W2_Mardi_detail": "20' EF + 12' prog (6'30/km → 4'15/km) + 8 x 400m A10 (1' EF récup) + 10' EF",
-          "W3_Mardi_detail": "20' EF + 10 x 15\" sprint (récup descente marchée) + 5' EF + 10 x 30\"/30\" A5 + 10' EF",
-          "W3_Jeudi_detail": "20' EF + 2 x (9' à 4'30 + 1'30 EF + 5' A10 + 4' EF) + 10' EF"
-        },
-        "migrated_v6": true,
-        "MUSCU_DATA": {
-          "Lundi": {
-            "muscle": "Repos",
-            "exos": [],
-            "exec": "",
-            "mob_exos": [
-              {
-                "exo": "Position dos creux/dos rond",
-                "rep": "10 de chaque"
-              },
-              {
-                "exo": "Étirement psoas",
-                "rep": "10 par jambe"
-              },
-              {
-                "exo": "Massage pistolet masseur",
-                "rep": "1-2 min par muscle"
-              },
-              {
-                "exo": "Respiration profonde et lente ventre puis torse",
-                "rep": "10 cycles"
-              },
-              {
-                "exo": "Roulage de dos debout",
-                "rep": "5"
-              }
-            ]
-          },
-          "Mardi": {
-            "muscle": "Abdos",
-            "exos": [
-              "Crunchs lestés",
-              "Rotation bassin",
-              "Plank to Bear transition"
-            ],
-            "exec": "3 séries | 15 rep | 1'30 entre séries & exos | Montée rapide – Maintien 1s – Descente 2s (2-1-X-0)",
-            "mob_exos": [
-              {
-                "exo": "Position dos creux/dos rond",
-                "rep": "10 de chaque"
-              },
-              {
-                "exo": "Étirement psoas",
-                "rep": "10 par jambe"
-              },
-              {
-                "exo": "Massage pistolet masseur",
-                "rep": "1-2 min par muscle"
-              },
-              {
-                "exo": "Respiration profonde et lente ventre puis torse",
-                "rep": "10 cycles"
-              },
-              {
-                "exo": "Roulage de dos debout",
-                "rep": "5"
-              }
-            ]
-          },
-          "Mercredi": {
-            "muscle": "Triceps",
-            "exos": [
-              "Tirage élastique",
-              "Dips",
-              "Pompes mains serrées"
-            ],
-            "exec": "3 séries | 8-12 rep | 1'45 entre séries – 1'30 entre exos | Montée rapide – Maintien 1s – Descente 2s (2-1-X-0)",
-            "mob_exos": [
-              {
-                "exo": "Position dos creux/dos rond",
-                "rep": "10 de chaque"
-              },
-              {
-                "exo": "Étirement psoas",
-                "rep": "10 par jambe"
-              },
-              {
-                "exo": "Massage pistolet masseur",
-                "rep": "1-2 min par muscle"
-              },
-              {
-                "exo": "Respiration profonde et lente ventre puis torse",
-                "rep": "10 cycles"
-              },
-              {
-                "exo": "Roulage de dos debout",
-                "rep": "5"
-              }
-            ]
-          },
-          "Jeudi": {
-            "muscle": "Épaules",
-            "exos": [
-              "Position aigle",
-              "Élévations Latérales",
-              "Développé militaire"
-            ],
-            "exec": "3 séries | 8-12 rep | 1'45 entre séries – 1'30 entre exos | Montée rapide – Maintien 1s – Descente 2s (2-1-X-0)",
-            "mob_exos": [
-              {
-                "exo": "Position dos creux/dos rond",
-                "rep": "10 de chaque"
-              },
-              {
-                "exo": "Étirement psoas",
-                "rep": "10 par jambe"
-              },
-              {
-                "exo": "Massage pistolet masseur",
-                "rep": "1-2 min par muscle"
-              },
-              {
-                "exo": "Respiration profonde et lente ventre puis torse",
-                "rep": "10 cycles"
-              },
-              {
-                "exo": "Roulage de dos debout",
-                "rep": "5"
-              }
-            ]
-          },
-          "Vendredi": {
-            "muscle": "Dos",
-            "exos": [
-              "Tractions ou Rowing",
-              "Fermer les omoplates en position aigle"
-            ],
-            "exec": "3 séries | 8-12 rep | 1'45 entre séries – 1'30 entre exos | Montée rapide – Maintien 1s – Descente 2s (2-1-X-0)",
-            "mob_exos": [
-              {
-                "exo": "Position dos creux/dos rond",
-                "rep": "10 de chaque"
-              },
-              {
-                "exo": "Étirement psoas",
-                "rep": "10 par jambe"
-              },
-              {
-                "exo": "Massage pistolet masseur",
-                "rep": "1-2 min par muscle"
-              },
-              {
-                "exo": "Respiration profonde et lente ventre puis torse",
-                "rep": "10 cycles"
-              },
-              {
-                "exo": "Roulage de dos debout",
-                "rep": "5"
-              }
-            ],
-            "plio_exos": [
-              {
-                "name": "Proprioception par jambe",
-                "sets": [
-                  "1'",
-                  "1'30",
-                  "2'"
-                ],
-                "recup": null
-              },
-              {
-                "name": "Squats par jambe",
-                "sets": [
-                  "10",
-                  "15",
-                  "10"
-                ],
-                "recup": null
-              },
-              {
-                "name": "Squats complet",
-                "sets": [
-                  "10",
-                  "10",
-                  "10"
-                ],
-                "recup": "1'"
-              },
-              {
-                "name": "Corde à sauter, lesté",
-                "sets": [
-                  "50",
-                  "50",
-                  "50"
-                ],
-                "recup": "45\""
-              },
-              {
-                "name": "Squats, lesté",
-                "sets": [
-                  "10",
-                  "10",
-                  "10"
-                ],
-                "recup": "1'30"
-              },
-              {
-                "name": "Calf raises, lesté",
-                "sets": [
-                  "15",
-                  "20",
-                  "25"
-                ],
-                "recup": null
-              },
-              {
-                "name": "Fentes sautées",
-                "sets": [
-                  "10",
-                  "10",
-                  "10"
-                ],
-                "recup": "1'30"
-              }
-            ]
-          },
-          "Samedi": {
-            "muscle": "Pecs",
-            "exos": [
-              "Bench",
-              "Dips",
-              "Pompes serrées"
-            ],
-            "exec": "3 séries | 8-12 rep | 1'45 entre séries – 1'30 entre exos | Montée rapide – Maintien 1s – Descente 2s (2-1-X-0)",
-            "mob_exos": [
-              {
-                "exo": "Position dos creux/dos rond",
-                "rep": "10 de chaque"
-              },
-              {
-                "exo": "Étirement psoas",
-                "rep": "10 par jambe"
-              },
-              {
-                "exo": "Massage pistolet masseur",
-                "rep": "1-2 min par muscle"
-              },
-              {
-                "exo": "Respiration profonde et lente ventre puis torse",
-                "rep": "10 cycles"
-              },
-              {
-                "exo": "Roulage de dos debout",
-                "rep": "5"
-              }
-            ]
-          },
-          "Dimanche": {
-            "muscle": "Biceps",
-            "exos": [
-              "Biceps curls longue barre",
-              "Biceps marteau"
-            ],
-            "exec": "3 séries | 8-12 rep | 1'45 entre séries – 1'30 entre exos | Montée rapide – Maintien 1s – Descente 2s (2-1-X-0)",
-            "mob_exos": [
-              {
-                "exo": "Position dos creux/dos rond",
-                "rep": "10 de chaque"
-              },
-              {
-                "exo": "Étirement psoas",
-                "rep": "10 par jambe"
-              },
-              {
-                "exo": "Massage pistolet masseur",
-                "rep": "1-2 min par muscle"
-              },
-              {
-                "exo": "Respiration profonde et lente ventre puis torse",
-                "rep": "10 cycles"
-              },
-              {
-                "exo": "Roulage de dos debout",
-                "rep": "5"
-              }
-            ]
-          }
-        },
-        "WEEKS_DATA": [
-          {
-            "bloc": "BLOC 1 :   Transition  &  Re-athlétisation",
-            "week": "Semaine 1",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "17/08"
-              },
-              "Mardi": {
-                "type": "VMA/Vitesse",
-                "detail": "\"20' EF + 10 x (30\"\" A10 + 30\"\" EF) + 10' EF\"",
-                "date": "18/08"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "45' EF",
-                "date": "19/08",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Seuil/Spécifique",
-                "detail": "20' EF + 2 x 8' 4'20/km (récup 2' EF) + 10' EF",
-                "date": "20/08",
-                "note": "sur tapis, facile, sous la chaleur"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Pliométrie + mobilité",
-                "date": "21/08"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "40' EF",
-                "date": "22/08",
-                "note": "pas fait pas le temps"
-              },
-              "Dimanche": {
-                "type": "EF",
-                "detail": "1h10 EF",
-                "date": "23/08"
-              }
-            },
-            "name": "Transition & Re-athlétisation 1"
-          },
-          {
-            "bloc": "BLOC 1 :   Transition  &  Re-athlétisation",
-            "week": "Semaine 2",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "24/08"
-              },
-              "Mardi": {
-                "type": "VMA/Vitesse",
-                "detail": "\"20' EF + 2 x (8 x (30\"\" A10 (3'35) + 30\"\" EF) + 10' EF\"",
-                "date": "25/08",
-                "note": "pas fait, ostéo"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "45' EF",
-                "date": "26/08",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Allure Marathon",
-                "detail": "20' EF + 3 x 6' A42 (récup 2' EF) + 10' EF",
-                "date": "27/08",
-                "note": "c'était dur, mal au bide + chaleur"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Pliométrie + mobilité",
-                "date": "28/08"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "40' EF",
-                "date": "29/08"
-              },
-              "Dimanche": {
-                "type": "Allure Marathon",
-                "detail": "1h10 EF + 2 x 5' A42 (récup 2' EF) + 10' EF",
-                "date": "30/08",
-                "note": "manger + boire"
-              }
-            },
-            "name": "Transition & Re-athlétisation 2"
-          },
-          {
-            "bloc": "BLOC 2 :   Préparation Générale",
-            "week": "Semaine 3",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "31/08"
-              },
-              "Mardi": {
-                "type": "Seuil/Spécifique",
-                "detail": "\"20' EF + 12' prog (6'30/km → 4'15/km) + 8 x 400m A10 (1' EF récup) + 10' EF\"",
-                "date": "01/09",
-                "note": "faire glycogène bas"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "45' EF",
-                "date": "02/09",
-                "note": "prendre BCAA"
-              },
-              "Jeudi": {
-                "type": "Allure Marathon",
-                "detail": "20' EF + 3 x (1km A42 + 1'15 EF + 1km A21 + 1'40 EF) + 10' EF",
-                "date": "03/09",
-                "note": "manger + boire, BCAA"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Pliométrie + mobilité",
-                "date": "04/09"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "45' EF",
-                "date": "05/09"
-              },
-              "Dimanche": {
-                "type": "Seuil/Spécifique",
-                "detail": "1h35 prog (6'30 → 6' au milieu → 15' dernières 4'55)",
-                "date": "06/09"
-              }
-            },
-            "name": "Réveiller la VMA et le recyclage du lactate"
-          },
-          {
-            "bloc": "BLOC 2 :   Préparation Générale",
-            "week": "Semaine 4",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "07/09"
-              },
-              "Mardi": {
-                "type": "VMA/Vitesse",
-                "detail": "\"20' EF + 10 x 15\"\" sprint (récup descente marchée) + 5' EF + 10 x 30\"\"/30\"\" A5 + 10' EF\"",
-                "date": "08/09",
-                "note": "faire glycogène bas"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "50' EF",
-                "date": "09/09",
-                "note": "prendre BCAA"
-              },
-              "Jeudi": {
-                "type": "Seuil/Spécifique",
-                "detail": "20' EF + 2 x (9' à 4'30 + 1'30 EF + 5' A10) 4' EF récup entre + 10' EF",
-                "date": "10/09"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Pliométrie + mobilité",
-                "date": "11/09"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "50' EF",
-                "date": "12/09"
-              },
-              "Dimanche": {
-                "type": "Allure Marathon",
-                "detail": "1h EF + 3 x (2000m A42 + 1000m 5'30) + 10' EF",
-                "date": "13/09",
-                "note": "manger + boire,  BCAA"
-              }
-            },
-            "name": "Puissance musculaire et Seuil Mixte"
-          },
-          {
-            "bloc": "BLOC 2 :   Préparation Générale",
-            "week": "Semaine 5",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "14/09"
-              },
-              "Mardi": {
-                "type": "Vitesse Chill",
-                "detail": "1h EF + 5 x 100m prog + 10' EF",
-                "date": "15/09"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "40' EF",
-                "date": "16/09",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Allure Marathon",
-                "detail": "20' EF + 15' A42 + 10' EF",
-                "date": "17/09"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Pliométrie + mobilité",
-                "date": "18/09"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "40' EF",
-                "date": "19/09"
-              },
-              "Dimanche": {
-                "type": "EF",
-                "detail": "1h30 EF",
-                "date": "20/09"
-              }
-            },
-            "name": "Assimilation/ Repos"
-          },
-          {
-            "bloc": "BLOC 3 :   Spécifique Semi-Marathon  &  Seuil",
-            "week": "Semaine 6",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "21/09"
-              },
-              "Mardi": {
-                "type": "VMA/Vitesse",
-                "detail": "20' EF + 10 x 400m A10 (1' EF récup) + 10' EF",
-                "date": "22/09"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "50' EF",
-                "date": "23/09",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Seuil/Spécifique",
-                "detail": "20' EF + 3 x (9' à 4'20/km + 1'30 EF + 5' A10 + 3'30 EF) + 10' EF",
-                "date": "24/09"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Pliométrie + mobilité",
-                "date": "25/09"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "45' EF",
-                "date": "26/09"
-              },
-              "Dimanche": {
-                "type": "Allure Marathon",
-                "detail": "1h15 EF + 3 x (2000m A42 + 1000m EF) + 10' EF",
-                "date": "27/09",
-                "note": "manger + boire,  BCAA"
-              }
-            },
-            "name": "Introduction aux changements d'allures"
-          },
-          {
-            "bloc": "BLOC 3 :   Spécifique Semi-Marathon  &  Seuil",
-            "week": "Semaine 7",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "28/09"
-              },
-              "Mardi": {
-                "type": "VMA/Vitesse",
-                "detail": "20' EF + 6 x 800m A10 (2' EF récup) + 10' EF",
-                "date": "29/09"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "50' EF",
-                "date": "30/09",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Seuil/Spécifique",
-                "detail": "20' EF + 4 x (1000m A42 + 1'15 EF + 1000m A21 + 1'40 EF) + 10' EF",
-                "date": "01/10"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Pliométrie + mobilité",
-                "date": "02/10"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "50' EF",
-                "date": "03/10"
-              },
-              "Dimanche": {
-                "type": "Allure Marathon",
-                "detail": "1h EF + 2 x (4000m A42 + 1000m à 5'30/km) + 10' EF",
-                "date": "04/10",
-                "note": "manger + boire,  BCAA"
-              }
-            },
-            "name": "Le \"Lactate Shuttle\""
-          },
-          {
-            "bloc": "BLOC 3 :   Spécifique Semi-Marathon  &  Seuil",
-            "week": "Semaine 8",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "05/10"
-              },
-              "Mardi": {
-                "type": "Seuil/Spécifique",
-                "detail": "20' EF + 4 x 8' A21 (2' EF récup) + 10' EF",
-                "date": "06/10"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "55' EF",
-                "date": "07/10",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Seuil/Spécifique",
-                "detail": "20' EF + 30' à 4'30/km + 3' EF + 15' A42 + 10' EF",
-                "date": "08/10"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Pliométrie + mobilité",
-                "date": "09/10"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "50' EF",
-                "date": "10/10"
-              },
-              "Dimanche": {
-                "type": "Allure Marathon",
-                "detail": "1h20 EF + 3 x (3000m A42 + 1000m à 5'30/km) + 10' EF",
-                "date": "11/10",
-                "note": "manger + boire,  BCAA"
-              }
-            },
-            "name": "Le seuil de Seiler & L'endurance longue"
-          },
-          {
-            "bloc": "BLOC 3 :   Spécifique Semi-Marathon  &  Seuil",
-            "week": "Semaine 9",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "12/10"
-              },
-              "Mardi": {
-                "type": "Vitesse Chill",
-                "detail": "40' EF + 6 sprints prog 15s + 10' EF",
-                "date": "13/10"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "40' EF",
-                "date": "14/10",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Allure Marathon",
-                "detail": "15' EF + 2 x 10' A42 (2' EF récup) + 10' EF",
-                "date": "15/10",
-                "note": "manger + boire, BCAA"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Repos + mobilité",
-                "date": "16/10"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "45' EF",
-                "date": "17/10"
-              },
-              "Dimanche": {
-                "type": "EF",
-                "detail": "1h15 EF",
-                "date": "18/10"
-              }
-            },
-            "name": "Assimilation/ Repos"
-          },
-          {
-            "bloc": "Bloc 4 :   Spécifique Marathon  &  Pics de Volume",
-            "week": "Semaine 10",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "19/10"
-              },
-              "Mardi": {
-                "type": "VMA/Vitesse",
-                "detail": "20' EF + 12 x 400m A10 (1' EF récup) + 10' EF",
-                "date": "20/10"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "50' EF",
-                "date": "21/10",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Allure Marathon",
-                "detail": "25' EF + 6 x (1000m A42 + 1000m 5'30/km) + 10' EF",
-                "date": "22/10",
-                "note": "manger + boire, BCAA"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Pliométrie + mobilité",
-                "date": "23/10"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "50' EF",
-                "date": "24/10"
-              },
-              "Dimanche": {
-                "type": "Allure Marathon",
-                "detail": "1h15 EF + 3 x (3000m A42 + 1000m à 5'30/km) + 10' EF",
-                "date": "25/10",
-                "note": "manger + boire,  BCAA"
-              }
-            },
-            "name": "Introduction au volume spécifique"
-          },
-          {
-            "bloc": "Bloc 4 :   Spécifique Marathon  &  Pics de Volume",
-            "week": "Semaine 11",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "26/10"
-              },
-              "Mardi": {
-                "type": "Seuil/Spécifique",
-                "detail": "20' EF + 3 x 2000m A21 (3' EF récup) + 10' EF",
-                "date": "27/10"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "55' EF",
-                "date": "28/10",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Allure Marathon",
-                "detail": "20' EF + 3 x (9' A42 + 1'30 EF + 5' A10 + 3'30 EF) + 10' EF",
-                "date": "29/10",
-                "note": "manger + boire, BCAA"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Pliométrie + mobilité",
-                "date": "30/10"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "50' EF",
-                "date": "31/10"
-              },
-              "Dimanche": {
-                "type": "Vitesse Chill",
-                "detail": "2h30 à 6'05/km avec 15 dernières minutes autour de 5'00/km",
-                "date": "01/11"
-              }
-            },
-            "name": "Résistance musculaire et Seuil"
-          },
-          {
-            "bloc": "Bloc 4 :   Spécifique Marathon  &  Pics de Volume",
-            "week": "Semaine 12",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "02/11"
-              },
-              "Mardi": {
-                "type": "VMA/Vitesse",
-                "detail": "20' EF + 4 x 1500 A10 (3' récup) + 10' EF",
-                "date": "03/11"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "1h EF",
-                "date": "04/11",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Allure Marathon",
-                "detail": "35' EF + 10km A42 + 1km EF + 8km A42+ (4'05-4'10/km) + 10' EF (C'est une séance test)",
-                "date": "05/11",
-                "note": "manger + boire, BCAA"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Pliométrie légère + mobilité",
-                "date": "06/11"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "45' EF",
-                "date": "07/11"
-              },
-              "Dimanche": {
-                "type": "Allure Marathon",
-                "detail": "15km EF + 10km A42 + 5km EF chill + 10' EF",
-                "date": "08/11",
-                "note": "manger + boire,  BCAA"
-              }
-            },
-            "name": "La séance \"Spécial Bloc\""
-          },
-          {
-            "bloc": "Bloc 4 :   Spécifique Marathon  &  Pics de Volume",
-            "week": "Semaine 13",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "09/11"
-              },
-              "Mardi": {
-                "type": "Vitesse Chill",
-                "detail": "40' EF + 5 sprints prog 15s + 10' EF",
-                "date": "10/11"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "45' EF",
-                "date": "11/11",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Allure Marathon",
-                "detail": "20' EF + 3 x 2000 A42 (2' EF récup) + 10' EF",
-                "date": "12/11",
-                "note": "manger + boire, BCAA"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "13/11"
-              },
-              "Samedi": {
-                "type": "Vitesse Chill",
-                "detail": "35' EF + 3 sprints très prog de 15s + 10' EF",
-                "date": "14/11"
-              },
-              "Dimanche": {
-                "type": "Allure Marathon",
-                "detail": "21km A42 (séance test) + 10' EF",
-                "date": "15/11",
-                "note": "manger + boire,  BCAA"
-              }
-            },
-            "name": "Le Semi de validation"
-          },
-          {
-            "bloc": "Bloc 5 :   L'Affûtage",
-            "week": "Semaine 14",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "16/11"
-              },
-              "Mardi": {
-                "type": "VMA/Vitesse",
-                "detail": "20' EF + 8 x 400m A10 (récup 1' EF) + 10' EF",
-                "date": "17/11"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "40' EF",
-                "date": "18/11",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Allure Marathon",
-                "detail": "20' EF + 3 x 2000 A42 (2' EF récup) + 10' EF",
-                "date": "19/11",
-                "note": "manger + boire"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Mobilité",
-                "date": "20/11"
-              },
-              "Samedi": {
-                "type": "EF",
-                "detail": "40' EF",
-                "date": "21/11"
-              },
-              "Dimanche": {
-                "type": "Allure Marathon",
-                "detail": "50' EF + 3000m A42 + 10' EF",
-                "date": "22/11",
-                "note": "manger + boire"
-              }
-            },
-            "name": "Début de la décharge (~40% de volume en moins)"
-          },
-          {
-            "bloc": "Bloc 5 :   L'Affûtage",
-            "week": "Semaine 15",
-            "days": {
-              "Lundi": {
-                "type": "Repos",
-                "detail": "REPOS",
-                "date": "23/11"
-              },
-              "Mardi": {
-                "type": "Allure Marathon",
-                "detail": "15' EF + 3 x 1000M A42 (récup 2' EF) + 10' EF",
-                "date": "24/11",
-                "note": "manger + boire"
-              },
-              "Mercredi": {
-                "type": "EF",
-                "detail": "30' EF",
-                "date": "25/11",
-                "note": "respi nez 20' +  10 x (10\" apnée (poumons vides) + 20\" nez)  + reste nez"
-              },
-              "Jeudi": {
-                "type": "Vitesse Chill",
-                "detail": "15' EF + 8 x (1' A42 + 1' EF) + 10' EF",
-                "date": "26/11"
-              },
-              "Vendredi": {
-                "type": "Repos",
-                "detail": "Mobilité",
-                "date": "27/11"
-              },
-              "Samedi": {
-                "type": "Vitesse Chill",
-                "detail": "20' EF + 3 sprints très prog 100m + 10' EF",
-                "date": "28/11"
-              },
-              "Dimanche": {
-                "type": "Marathon La Rochelle !!",
-                "detail": "",
-                "date": "29/11"
-              }
-            },
-            "name": "La semaine de course (~60% de volume en moins)"
-          }
-        ],
-        "custom_allures": {
-          "EF": "5’30-6’15/km",
-          "vLT1": "~4'30/km",
-          "vLT2": "~3'55/km",
-          "A42": "4’15/km",
-          "A21": "3’50-55/km",
-          "A10": "3’40/km",
-          "A5": "3’35/km"
-        },
-        "custom_alim": {
-          "optA_boisson": "150 mL St Yorre + 320mL eau + 20mL sirop + 16g sucre (32g glucide)",
-          "optA_manger": "1 Pâte de fruit (21g glucide)",
-          "optB_boisson": "250 mL St Yorre + 250mL eau +  22g sirop (18g glucides) + 15g sucre (15g glucides) = 33g glucides",
-          "optB_manger": "2 Pâtes de fruit = 42g glucides"
-        }
-      };
-      localStorage.setItem('migrated_data_sauvegardeCAP', 'true');
-      localStorage.setItem('app_state', JSON.stringify(state));
-    }
-
-    if (!state || !state.WEEKS_DATA) {
-      state = Object.assign(state || { currentWeekIdx: 0, checks: {}, km: {}, notes: {}, custom_details: {} }, {
+    function prepFromLegacy(old) {
+      return {
+        id: 'marathon-la-rochelle-2026',
+        name: 'Marathon La Rochelle 2026',
+        startDate: '2026-08-17',
+        currentWeekIdx: 0,
+        WEEKS_DATA: NEW_WEEKS_DATA,
         MUSCU_DATA: NEW_MUSCU_DATA,
-        WEEKS_DATA: NEW_WEEKS_DATA
-      });
-      localStorage.setItem('app_state', JSON.stringify(state));
+        checks: old.checks || {},
+        km: old.km || {},
+        notes: old.notes || {},
+        custom_details: old.custom_details || {},
+        custom_allures: old.custom_allures,
+        custom_alim: old.custom_alim,
+        zones: PREP1_ZONES
+      };
     }
+
+    function isRoot(obj) {
+      return !!(obj && obj.version === 2 && Array.isArray(obj.preps));
+    }
+
+    function migrateToRoot(raw) {
+      if (isRoot(raw)) return raw;
+      const prep = prepFromLegacy(raw || {});
+      // Données existantes sur cet appareil : elles priment. Appareil vierge : updatedAt 0 => la version GitHub gagnera.
+      return { version: 2, activePrepId: prep.id, updatedAt: raw ? Date.now() : 0, preps: [prep] };
+    }
+
+    function normalizePrep(p) {
+      p.checks = p.checks || {};
+      p.km = p.km || {};
+      p.notes = p.notes || {};
+      p.custom_details = p.custom_details || {};
+      p.MUSCU_DATA = p.MUSCU_DATA || NEW_MUSCU_DATA;
+      p.currentWeekIdx = p.currentWeekIdx || 0;
+      return p;
+    }
+
+    let root = migrateToRoot(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
+    root.preps.forEach(normalizePrep);
+    let state = null; // préparation active (tout le reste du code lit/écrit "state")
+
+    function setActivePrep(id) {
+      state = root.preps.find(p => p.id === id) || root.preps[root.preps.length - 1];
+      root.activePrepId = state.id;
+    }
+    setActivePrep(root.activePrepId);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(root));
 
     const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
     const DAYS_SHORT = ["LUN", "MAR", "MER", "JEU", "VEN", "SAM", "DIM"];
 
+    // --- DATES (calculées depuis la date de début de la prépa) ---
+    function parseISO(s) {
+      const [y, m, d] = s.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function prepDayDate(prep, wIdx, dayIdx) {
+      const d = parseISO(prep.startDate);
+      d.setDate(d.getDate() + wIdx * 7 + dayIdx);
+      return d;
+    }
+    const pad2 = n => String(n).padStart(2, '0');
+    const fmtDM = d => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`;
+    const fmtDMY = d => `${fmtDM(d)}/${d.getFullYear()}`;
+    function dateLabel(wIdx, dayName) {
+      return fmtDM(prepDayDate(state, wIdx, DAYS.indexOf(dayName)));
+    }
+    function prepEndDate(prep) {
+      return prepDayDate(prep, prep.WEEKS_DATA.length - 1, 6);
+    }
+
     // Globals for Calendar
     const __today = new Date();
-    let currentCalMonth = __today.getMonth();
-    let currentCalYear = __today.getFullYear();
-    const __dd = String(__today.getDate()).padStart(2, '0');
-    const __mm = String(__today.getMonth() + 1).padStart(2, '0');
-    let selectedCalDateStr = `${__dd}/${__mm}/${__today.getFullYear()}`;
-    const __jsDays = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-    let selectedCalDayName = __jsDays[__today.getDay()];
-    
-    const __startD = new Date(2026, 7, 17, 0, 0, 0);
-    const __currentD = new Date(__today.getFullYear(), __today.getMonth(), __today.getDate(), 0, 0, 0);
-    const __diffDays = Math.floor((__currentD - __startD) / (1000 * 60 * 60 * 24));
-    let selectedCalWeekIdx = 0;
-    if (__diffDays > 0) {
-       selectedCalWeekIdx = Math.floor(__diffDays / 7);
-       if (selectedCalWeekIdx > 15) selectedCalWeekIdx = 15;
-    }
-    
-    if (state) state.currentWeekIdx = selectedCalWeekIdx;
+    const __currentD = new Date(__today.getFullYear(), __today.getMonth(), __today.getDate());
+    let currentCalMonth, currentCalYear, selectedCalDateStr, selectedCalDayName, selectedCalWeekIdx;
+    let selectedDayForSeance, selectedWeekForSeance;
 
-    let selectedDayForSeance = selectedCalDayName;
-    let selectedWeekForSeance = selectedCalWeekIdx;
+    // Positionne la sélection sur aujourd'hui (borné au début / à la fin de la prépa active)
+    function initSelectionForPrep() {
+      const start = parseISO(state.startDate);
+      const end = prepEndDate(state);
+      let ref = __currentD;
+      if (ref < start) ref = start;
+      if (ref > end) ref = end;
+      const diff = Math.round((ref - start) / 86400000);
+      selectedCalWeekIdx = Math.floor(diff / 7);
+      selectedCalDayName = DAYS[diff % 7];
+      selectedCalDateStr = fmtDMY(ref);
+      currentCalMonth = ref.getMonth();
+      currentCalYear = ref.getFullYear();
+      state.currentWeekIdx = selectedCalWeekIdx;
+      selectedDayForSeance = selectedCalDayName;
+      selectedWeekForSeance = selectedCalWeekIdx;
+    }
+    initSelectionForPrep();
 
     let kmChartInstance = null;
     let zoneChartInstance = null;
+    let statsPrepId = null; // prépa affichée dans Stats (null = prépa active)
+    let currentView = 'calendar';
 
     // Initialize
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       switchView('calendar');
+      syncNow();
     });
+
+    function renderHeader() {
+      document.getElementById('header-title').innerText = state.name;
+    }
+
+    function rerenderAll() {
+      renderHeader();
+      switchView(currentView);
+    }
 
     // --- NAVIGATION ---
     function switchView(viewId) {
+      currentView = viewId;
+      renderHeader();
       ['calendar', 'week', 'stats', 'save'].forEach(v => {
         const el = document.getElementById('view-' + v);
         const nav = document.getElementById('nav-' + v);
@@ -3693,10 +1673,13 @@
       if (viewId === 'calendar') renderCalendar();
       if (viewId === 'week') renderWeek();
       if (viewId === 'stats') renderStats();
+      if (viewId === 'save') renderPreps();
     }
 
     function save() {
-      localStorage.setItem('app_state', JSON.stringify(state));
+      root.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(root));
+      schedulePush();
       renderWeek();
       renderCalendar();
       if (!document.getElementById('view-seance').classList.contains('hidden')) {
@@ -3733,20 +1716,10 @@
 
     function buildDateMap() {
       const dateMap = {};
-      let currentYear = 2026;
-      let lastMonth = 7; // august
-
       state.WEEKS_DATA.forEach((week, wIdx) => {
-        DAYS.forEach(dayName => {
+        DAYS.forEach((dayName, dayIdx) => {
           const dayData = week.days[dayName];
-          const [d, m] = dayData.date.split('/');
-          const month = parseInt(m) - 1;
-
-          // Si on passe d'un mois élevé à un mois bas (ex: nov -> jan), on incrémente l'année.
-          if (month < lastMonth && month === 0) { currentYear++; }
-          lastMonth = month;
-
-          const dateStr = `${d}/${m}/${currentYear}`;
+          const dateStr = fmtDMY(prepDayDate(state, wIdx, dayIdx));
           dateMap[dateStr] = { wIdx, dayName, dayData, weekBloc: week.bloc };
         });
       });
@@ -3880,7 +1853,7 @@
       const day = week.days[selectedCalDayName];
       const muscu = state.MUSCU_DATA[selectedCalDayName];
 
-      document.getElementById('prev-date').innerText = `${selectedCalDayName} ${day.date}`;
+      document.getElementById('prev-date').innerText = `${selectedCalDayName} ${dateLabel(selectedCalWeekIdx, selectedCalDayName)}`;
 
       const badge = document.getElementById('prev-badge');
       badge.classList.add('hidden'); // On n'utilise plus le badge séparé ici
@@ -3996,7 +1969,7 @@
         }
       }
       const blocName = week.bloc.split(' : ')[1] || week.bloc;
-      document.getElementById('week-desc').innerText = `début ${week.days["Lundi"].date} • ${blocName}`;
+      document.getElementById('week-desc').innerText = `début ${dateLabel(state.currentWeekIdx, 'Lundi')} • ${blocName}`;
 
       let kmDone = 0;
       let runTotal = 0, runDone = 0;
@@ -4047,7 +2020,7 @@
             <!-- Date Gauche -->
             <div class="w-10 text-center">
               <div class="text-[10px] font-bold text-textMuted uppercase">${DAYS_SHORT[idx]}</div>
-              <div class="text-sm font-bold text-white mt-1">${day.date.split('/')[0]}</div>
+              <div class="text-sm font-bold text-white mt-1">${dateLabel(state.currentWeekIdx, dayName).split('/')[0]}</div>
             </div>
 
             <!-- Contenu Centre -->
@@ -4287,7 +2260,7 @@
       const muscuNote = (notes[`W${weekIdx}_${dayName}_muscu`] || '').replace(/"/g, '&quot;');
       const mobNote = (notes[`W${weekIdx}_${dayName}_mob`] || '').replace(/"/g, '&quot;');
 
-      document.getElementById('seance-header-title').innerText = `${dayName} ${day.date}`;
+      document.getElementById('seance-header-title').innerText = `${dayName} ${dateLabel(weekIdx, dayName)}`;
 
       let content = `
         <div class="mb-4">
@@ -4584,6 +2557,7 @@
     }
 
     function editAllures() {
+      const P = statsPrep();
       const keys = ['EF', 'vLT1', 'vLT2', 'A42', 'A21', 'A10', 'A5'];
       const labels = {
         'EF': 'Endurance Fondamentale (EF)',
@@ -4596,9 +2570,9 @@
       };
       
       for (const k of keys) {
-        const newVal = prompt(`Nouvelle allure pour ${labels[k]} :`, state.custom_allures[k]);
+        const newVal = prompt(`Nouvelle allure pour ${labels[k]} :`, P.custom_allures[k]);
         if (newVal !== null) {
-          state.custom_allures[k] = newVal;
+          P.custom_allures[k] = newVal;
         }
       }
       save();
@@ -4606,17 +2580,18 @@
     }
 
     function editAlim() {
-      const bA = prompt(`Option A - Boisson :`, state.custom_alim.optA_boisson);
-      if (bA !== null) state.custom_alim.optA_boisson = bA;
+      const P = statsPrep();
+      const bA = prompt(`Option A - Boisson :`, P.custom_alim.optA_boisson);
+      if (bA !== null) P.custom_alim.optA_boisson = bA;
       
-      const mA = prompt(`Option A - Manger :`, state.custom_alim.optA_manger);
-      if (mA !== null) state.custom_alim.optA_manger = mA;
+      const mA = prompt(`Option A - Manger :`, P.custom_alim.optA_manger);
+      if (mA !== null) P.custom_alim.optA_manger = mA;
       
-      const bB = prompt(`Option B - Boisson :`, state.custom_alim.optB_boisson);
-      if (bB !== null) state.custom_alim.optB_boisson = bB;
+      const bB = prompt(`Option B - Boisson :`, P.custom_alim.optB_boisson);
+      if (bB !== null) P.custom_alim.optB_boisson = bB;
 
-      const mB = prompt(`Option B - Manger :`, state.custom_alim.optB_manger);
-      if (mB !== null) state.custom_alim.optB_manger = mB;
+      const mB = prompt(`Option B - Manger :`, P.custom_alim.optB_manger);
+      if (mB !== null) P.custom_alim.optB_manger = mB;
 
       save();
       renderStats();
@@ -4624,6 +2599,8 @@
 
     // --- RENDU VUE STATS ---
     function renderStats() {
+      const P = statsPrep();
+      renderStatsPrepPicker(P);
       let totalKm = 0;
       let totalSessions = 0;
       let maxSessions = 0;
@@ -4637,19 +2614,18 @@
       const volumeData = [];
 
       // Données fixes en minutes (fournies par l'utilisateur)
-      const zone1Data = [224, 253, 246.75, 254.5, 270, 283.75, 253.67, 266, 239, 262, 324, 333.25, 186, 214, 124];
-      const zone2Data = [16, 28, 39.75, 60, 15, 52.5, 62, 99.75, 20, 113.25, 42, 85, 114.75, 38.25, 200.05];
-      const zone3Data = [5, 8, 23.33, 17.5, 2, 29.67, 33.08, 32, 1.5, 17.6, 38.2, 54.8, 2, 11.73, 1];
+      const zones = P.zones || null;
+      document.getElementById('zone-card').classList.toggle('hidden', !zones);
 
-      state.WEEKS_DATA.forEach((week, wIdx) => {
+      P.WEEKS_DATA.forEach((week, wIdx) => {
         let weekKm = 0;
 
         DAYS.forEach(day => {
           // Course
-          const km = parseFloat(state.km[`W${wIdx}_${day}`]) || 0;
+          const km = parseFloat(P.km[`W${wIdx}_${day}`]) || 0;
           weekKm += km;
           totalKm += km;
-          if (state.checks[`W${wIdx}_${day}_run`]) {
+          if (P.checks[`W${wIdx}_${day}_run`]) {
             totalSessions++;
           }
           if (!week.days[day].type.includes('Repos')) {
@@ -4657,20 +2633,20 @@
           }
 
           // Muscu
-          const muscuDay = state.MUSCU_DATA[day];
+          const muscuDay = P.MUSCU_DATA[day];
           if (muscuDay.muscle !== "Repos") {
             maxMuscu++;
-            if (state.checks[`W${wIdx}_${day}_muscu`]) totalMuscu++;
+            if (P.checks[`W${wIdx}_${day}_muscu`]) totalMuscu++;
           }
           if (muscuDay.plio_exos && muscuDay.plio_exos.length > 0) {
             maxMuscu++;
-            if (state.checks[`W${wIdx}_${day}_plio`]) totalMuscu++;
+            if (P.checks[`W${wIdx}_${day}_plio`]) totalMuscu++;
           }
 
           // Mobilité
           if (muscuDay.mob_exos && muscuDay.mob_exos.length > 0) {
             maxMob++;
-            if (state.checks[`W${wIdx}_${day}_mob`]) totalMob++;
+            if (P.checks[`W${wIdx}_${day}_mob`]) totalMob++;
           }
         });
 
@@ -4726,9 +2702,11 @@
         }
       });
 
-      // CHART 2 : Zones
+      // CHART 2 : Zones (seulement si la prépa a des données de zones)
+      if (zoneChartInstance) { zoneChartInstance.destroy(); zoneChartInstance = null; }
+      if (zones) {
+      const zone1Data = zones.z1, zone2Data = zones.z2, zone3Data = zones.z3;
       const ctxZone = document.getElementById('zoneChart').getContext('2d');
-      if (zoneChartInstance) zoneChartInstance.destroy();
 
       zoneChartInstance = new Chart(ctxZone, {
         type: 'bar',
@@ -4750,9 +2728,10 @@
           }
         }
       });
+      }
 
-      if (!state.custom_allures) {
-        state.custom_allures = {
+      if (!P.custom_allures) {
+        P.custom_allures = {
           'EF': '5’30-6’15/km',
           'vLT1': '~4\'30/km',
           'vLT2': '~3\'55/km',
@@ -4762,10 +2741,10 @@
           'A5': '3’35/km'
         };
       }
-      if (!state.custom_alim || state.custom_alim.optB) {
-        state.custom_alim = {
-          optA_boisson: state.custom_alim?.optA_boisson || '150 mL St Yorre + 320mL eau + 20mL sirop + 16g sucre (32g glucide)',
-          optA_manger: state.custom_alim?.optA_manger || '1 Pâte de fruit (21g glucide)',
+      if (!P.custom_alim || P.custom_alim.optB) {
+        P.custom_alim = {
+          optA_boisson: P.custom_alim?.optA_boisson || '150 mL St Yorre + 320mL eau + 20mL sirop + 16g sucre (32g glucide)',
+          optA_manger: P.custom_alim?.optA_manger || '1 Pâte de fruit (21g glucide)',
           optB_boisson: '250 mL St Yorre + 250mL eau +  22g sirop (18g glucides) + 15g sucre (15g glucides) = 33g glucides',
           optB_manger: '2 Pâtes de fruit = 42g glucides'
         };
@@ -4786,7 +2765,7 @@
         alluresHtml += `
         <div class="flex justify-between items-center text-xs">
           <span class="text-textMuted font-bold">${item.label}</span>
-          <span class="text-white font-bold bg-[#262626] px-2 py-1 rounded-md">${state.custom_allures[item.key]}</span>
+          <span class="text-white font-bold bg-[#262626] px-2 py-1 rounded-md">${P.custom_allures[item.key]}</span>
         </div>`;
       });
       document.getElementById('allures-list').innerHTML = alluresHtml;
@@ -4794,13 +2773,13 @@
       let alimHtml = `
         <div class="bg-[#1A1A1A] p-3 rounded-xl border border-[#2A2A2A] mb-2">
           <p class="text-white font-bold mb-1">Option A</p>
-          <p><strong class="text-[#D4D4D8]">Boisson :</strong> ${state.custom_alim.optA_boisson}</p>
-          <p><strong class="text-[#D4D4D8]">Manger :</strong> ${state.custom_alim.optA_manger}</p>
+          <p><strong class="text-[#D4D4D8]">Boisson :</strong> ${P.custom_alim.optA_boisson}</p>
+          <p><strong class="text-[#D4D4D8]">Manger :</strong> ${P.custom_alim.optA_manger}</p>
         </div>
         <div class="bg-[#1A1A1A] p-3 rounded-xl border border-[#2A2A2A]">
           <p class="text-white font-bold mb-1">Option B</p>
-          <p><strong class="text-[#D4D4D8]">Boisson :</strong> ${state.custom_alim.optB_boisson}</p>
-          <p><strong class="text-[#D4D4D8]">Manger :</strong> ${state.custom_alim.optB_manger}</p>
+          <p><strong class="text-[#D4D4D8]">Boisson :</strong> ${P.custom_alim.optB_boisson}</p>
+          <p><strong class="text-[#D4D4D8]">Manger :</strong> ${P.custom_alim.optB_manger}</p>
         </div>
       `;
       document.getElementById('alim-list').innerHTML = alimHtml;
@@ -4808,7 +2787,7 @@
 
     // --- DATA / EXPORT / IMPORT ---
     function exportData() {
-      const dataStr = JSON.stringify(state, null, 2);
+      const dataStr = JSON.stringify(root, null, 2);
       const dataBlob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(dataBlob);
       const link = document.createElement('a');
@@ -4828,7 +2807,17 @@
         try {
           const importedState = JSON.parse(e.target.result);
           if (importedState && typeof importedState === 'object') {
-            state = importedState;
+            if (isRoot(importedState)) {
+              root = importedState;
+            } else {
+              // Ancienne sauvegarde (une seule prépa) : remplace uniquement la prépa La Rochelle
+              const legacy = prepFromLegacy(importedState);
+              const idx = root.preps.findIndex(p => p.id === legacy.id);
+              if (idx >= 0) root.preps[idx] = legacy; else root.preps.unshift(legacy);
+            }
+            root.preps.forEach(normalizePrep);
+            setActivePrep(root.activePrepId);
+            initSelectionForPrep();
             save();
             alert("Données importées avec succès !");
             switchView('calendar');
@@ -4839,6 +2828,244 @@
       };
       reader.readAsText(file);
     }
+
+    // --- PRÉPARATIONS ---
+    function statsPrep() {
+      return root.preps.find(p => p.id === statsPrepId) || state;
+    }
+
+    function prepSummary(p) {
+      let km = 0, done = 0, total = 0;
+      p.WEEKS_DATA.forEach((week, wIdx) => {
+        DAYS.forEach(day => {
+          km += parseFloat(p.km[`W${wIdx}_${day}`]) || 0;
+          if (!week.days[day].type.includes('Repos')) total++;
+          if (p.checks[`W${wIdx}_${day}_run`]) done++;
+        });
+      });
+      return { km: Math.round(km * 10) / 10, done, total, weeks: p.WEEKS_DATA.length };
+    }
+
+    function prepDatesLabel(p) {
+      return `${fmtDMY(parseISO(p.startDate))} → ${fmtDMY(prepEndDate(p))}`;
+    }
+
+    function renderStatsPrepPicker(P) {
+      const picker = document.getElementById('stats-prep-picker');
+      picker.innerHTML = root.preps.map(p => {
+        const on = p.id === P.id;
+        return `<button onclick="selectStatsPrep('${p.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ${on ? 'bg-brandOrange text-black border-brandOrange' : 'border-[#262626] text-textMuted'}">${p.name}</button>`;
+      }).join('');
+      document.getElementById('stats-prep-dates').innerText = prepDatesLabel(P);
+
+      document.getElementById('all-preps-summary').innerHTML = root.preps.map(p => {
+        const s = prepSummary(p);
+        return `
+          <div class="flex items-center justify-between text-xs bg-[#0A0A0A] border border-[#262626] rounded-xl px-3 py-2.5">
+            <div>
+              <div class="text-white font-bold">${p.name}</div>
+              <div class="text-[10px] text-textMuted mt-0.5">${s.weeks} semaines • ${s.done}/${s.total} séances</div>
+            </div>
+            <div class="text-white font-bold text-base">${s.km} <span class="text-[10px] text-textMuted font-normal">km</span></div>
+          </div>`;
+      }).join('');
+    }
+
+    function selectStatsPrep(id) {
+      statsPrepId = id;
+      renderStats();
+    }
+
+    function renderPreps() {
+      document.getElementById('preps-list').innerHTML = root.preps.map(p => {
+        const on = p.id === state.id;
+        const s = prepSummary(p);
+        return `
+          <button onclick="activatePrep('${p.id}')" class="w-full text-left flex items-center gap-3 rounded-xl px-3 py-3 border ${on ? 'border-brandOrange bg-brandOrange/10' : 'border-[#262626] bg-[#0A0A0A]'}">
+            <i data-lucide="${on ? 'check-circle-2' : 'circle'}" class="w-5 h-5 shrink-0 ${on ? 'text-brandOrange' : 'text-textMuted'}"></i>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-bold text-white truncate">${p.name}</div>
+              <div class="text-[10px] text-textMuted mt-0.5">${prepDatesLabel(p)} • ${s.km} km</div>
+            </div>
+          </button>`;
+      }).join('');
+      renderSyncUI();
+      lucide.createIcons();
+    }
+
+    function activatePrep(id) {
+      if (id === state.id) return;
+      setActivePrep(id);
+      statsPrepId = null;
+      initSelectionForPrep();
+      save();
+      renderPreps();
+    }
+
+    // --- SYNCHRO GITHUB ---
+    // Les données vont sur la branche "data" (pas "main") pour ne pas relancer GitHub Pages à chaque saisie.
+    // La clé GitHub reste uniquement dans ce navigateur (jamais dans app_state, donc jamais envoyée sur GitHub).
+    const GH = { owner: 'gael17220', repo: 'Applic-Course-Pied', branch: 'data', path: 'data/app_state.json' };
+    const TOKEN_KEY = 'gh_token';
+    let ghSha = null;
+    let ghBranchReady = false;
+    let pushTimer = null;
+    let syncBusy = false;
+    let syncAgain = false;
+
+    const ghToken = () => localStorage.getItem(TOKEN_KEY);
+
+    function setSyncStatus(msg, isError) {
+      const el = document.getElementById('sync-status');
+      if (!el) return;
+      el.innerText = msg;
+      el.className = `text-[11px] mt-3 ${isError ? 'text-zoneVma' : 'text-textMuted'}`;
+    }
+
+    function renderSyncUI() {
+      const on = !!ghToken();
+      document.getElementById('sync-setup').classList.toggle('hidden', on);
+      document.getElementById('sync-active').classList.toggle('hidden', !on);
+      if (!on) setSyncStatus('Synchronisation désactivée sur cet appareil.');
+      else if (localStorage.getItem('gh_last_sync')) setSyncStatus(`Dernière synchro : ${localStorage.getItem('gh_last_sync')}`);
+    }
+
+    function b64encode(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return btoa(bin);
+    }
+    function b64decode(b64) {
+      const bin = atob(b64.replace(/\s/g, ''));
+      return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+    }
+
+    function gh(path, opts = {}) {
+      return fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}${path}`, {
+        ...opts,
+        cache: 'no-store',
+        headers: {
+          'Authorization': `Bearer ${ghToken()}`,
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(opts.body ? { 'Content-Type': 'application/json' } : {})
+        }
+      });
+    }
+
+    async function ghCheck(res, what) {
+      if (res.ok) return res;
+      if (res.status === 401) throw new Error('Clé GitHub refusée (expirée ou invalide).');
+      if (res.status === 403) throw new Error("La clé n'a pas le droit d'écrire dans le dépôt (permission Contents : Read and write).");
+      throw new Error(`${what} : erreur ${res.status}`);
+    }
+
+    async function ensureBranch() {
+      if (ghBranchReady) return;
+      const r = await gh(`/git/ref/heads/${GH.branch}`);
+      if (r.status === 404) {
+        const main = await (await ghCheck(await gh('/git/ref/heads/main'), 'Lecture de main')).json();
+        const c = await gh('/git/refs', { method: 'POST', body: JSON.stringify({ ref: `refs/heads/${GH.branch}`, sha: main.object.sha }) });
+        if (c.status !== 422) await ghCheck(c, 'Création de la branche data'); // 422 = existe déjà
+      } else {
+        await ghCheck(r, 'Lecture de la branche data');
+      }
+      ghBranchReady = true;
+    }
+
+    async function pullRemote() {
+      const r = await gh(`/contents/${GH.path}?ref=${GH.branch}`);
+      if (r.status === 404) { ghSha = null; return null; }
+      const j = await (await ghCheck(r, 'Lecture des données')).json();
+      ghSha = j.sha;
+      return JSON.parse(b64decode(j.content));
+    }
+
+    async function pushRemote() {
+      const body = {
+        message: `Sync données ${new Date().toLocaleString('fr-FR')}`,
+        content: b64encode(JSON.stringify(root, null, 2)),
+        branch: GH.branch
+      };
+      if (ghSha) body.sha = ghSha;
+      const r = await gh(`/contents/${GH.path}`, { method: 'PUT', body: JSON.stringify(body) });
+      if (r.status === 409 || r.status === 422) return false; // le fichier a changé entre temps
+      const j = await (await ghCheck(r, 'Envoi des données')).json();
+      ghSha = j.content.sha;
+      return true;
+    }
+
+    function markSynced() {
+      const t = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+      localStorage.setItem('gh_last_sync', t);
+      setSyncStatus(`Dernière synchro : ${t}`);
+    }
+
+    function adoptRemote(remote) {
+      root = migrateToRoot(remote);
+      root.preps.forEach(normalizePrep);
+      setActivePrep(root.activePrepId);
+      initSelectionForPrep();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(root));
+      rerenderAll();
+    }
+
+    // Récupère la version GitHub ; la plus récente (updatedAt) gagne.
+    async function syncNow(manual) {
+      if (!ghToken()) return;
+      if (syncBusy) { syncAgain = true; return; }
+      syncBusy = true;
+      syncAgain = false;
+      clearTimeout(pushTimer);
+      setSyncStatus('Synchronisation…');
+      try {
+        await ensureBranch();
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const remote = await pullRemote();
+          const remoteAt = (remote && remote.updatedAt) || 0;
+          if (remote && remoteAt > (root.updatedAt || 0)) { adoptRemote(remote); break; }
+          if (remote && remoteAt === root.updatedAt) break; // déjà à jour
+          if (await pushRemote()) break;
+        }
+        markSynced();
+      } catch (e) {
+        setSyncStatus(`Échec de la synchro : ${e.message}`, true);
+        if (manual) alert(`Échec de la synchro : ${e.message}`);
+      } finally {
+        syncBusy = false;
+        if (syncAgain) syncNow();
+      }
+    }
+
+    function schedulePush() {
+      if (!ghToken()) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => syncNow(), 2000);
+    }
+
+    function saveToken() {
+      const v = document.getElementById('gh-token-input').value.trim();
+      if (!v) return;
+      localStorage.setItem(TOKEN_KEY, v);
+      document.getElementById('gh-token-input').value = '';
+      ghBranchReady = false;
+      renderSyncUI();
+      syncNow(true);
+    }
+
+    function clearToken() {
+      if (!confirm('Désactiver la synchronisation sur cet appareil ? Tes données restent sur le téléphone et sur GitHub.')) return;
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem('gh_last_sync');
+      renderSyncUI();
+    }
+
+    // Récupère les modifs des autres appareils quand on revient sur l'appli ; envoie tout de suite si on la quitte.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncNow();
+      else if (pushTimer) { clearTimeout(pushTimer); syncNow(); }
+    });
   </script>
 </body>
 
