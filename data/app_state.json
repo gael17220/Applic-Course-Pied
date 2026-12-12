@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "activePrepId": "marathon-la-rochelle-2026",
-  "updatedAt": 1796939396833,
+  "activePrepId": "marathon-nantes-2027",
+  "updatedAt": 1797110358494,
   "preps": [
     {
       "id": "marathon-la-rochelle-2026",
       "name": "Marathon La Rochelle 2026",
       "startDate": "2026-08-17",
-      "currentWeekIdx": 8,
+      "currentWeekIdx": 14,
       "WEEKS_DATA": [
         {
           "bloc": "BLOC 1 :   Transition  &  Re-athlétisation",
