@@ -1,7 +1,7 @@
 {
   "version": 2,
   "activePrepId": "marathon-nantes-2027",
-  "updatedAt": 1797321978544,
+  "updatedAt": 1797322006691,
   "preps": [
     {
       "id": "marathon-la-rochelle-2026",
@@ -4895,7 +4895,16 @@
             "key": "xmxi1c8gt"
           }
         ],
-        "W1_Mercredi": []
+        "W1_Mercredi": [],
+        "W0_Lundi": [
+          {
+            "kind": "swim",
+            "title": "Piscine ",
+            "detail": "1500m chilla bec un peu d’éducation ",
+            "note": "",
+            "key": "xmxof3t4v"
+          }
+        ]
       },
       "currentWeekIdx": 0,
       "menus": [
