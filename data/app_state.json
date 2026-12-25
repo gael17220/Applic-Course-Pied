@@ -1,7 +1,7 @@
 {
   "version": 2,
   "activePrepId": "marathon-nantes-2027",
-  "updatedAt": 1798229848694,
+  "updatedAt": 1798229864771,
   "preps": [
     {
       "id": "marathon-la-rochelle-2026",
@@ -4872,7 +4872,8 @@
       "notes": {
         "W0_Mardi_run": "Séance échangée avec lundi car piscine ",
         "W0_Jeudi_run": "Christmas run avec le crew ",
-        "W0_Samedi_run": "Facile, pas le temps de faire plus "
+        "W0_Samedi_run": "Facile, pas le temps de faire plus ",
+        "W1_Vendredi_run": "Un peu les jambes lourdes, la séance muscu a été déplacée à hier "
       },
       "custom_details": {},
       "session_overrides": {
