@@ -1,7 +1,7 @@
 {
   "version": 2,
   "activePrepId": "marathon-nantes-2027",
-  "updatedAt": 1798496676451,
+  "updatedAt": 1798496885085,
   "preps": [
     {
       "id": "marathon-la-rochelle-2026",
@@ -5266,7 +5266,8 @@
         "W1_Dimanche_run": true,
         "W1_validated": true,
         "W4_Vendredi_muscu_exo_2": false,
-        "W2_Lundi_mob_exo_0": true
+        "W2_Lundi_mob_exo_0": true,
+        "W2_Lundi_mob_exo_1": true
       },
       "km": {
         "W3_Mardi_xmxi1c8ef": 6.5,
