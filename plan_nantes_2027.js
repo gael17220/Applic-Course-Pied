@@ -5,8 +5,44 @@ const PLAN_NANTES_2027 = {
  "goal": "Objectif : 2h59 (4'15/km)",
  "startDate": "2026-12-14",
  "perWeek": true,
- "planVersion": 2,
+ "planVersion": 3,
  "menus": [
+  {
+   "id": "hanches",
+   "cat": "Hanches (élastique)",
+   "title": "Psoas, Fessiers & Adducteurs",
+   "subtitle": "En début de séance du vendredi (S1 à S14) — volume et tension selon la semaine",
+   "note": "Séries × reps par côté : de 2 × 12 (semaines légères) à 3 × 20 (blocs de charge)",
+   "exos": [
+    {
+     "name": "Banded March (psoas)",
+     "sets": "2–3",
+     "reps": "12–20 / côté",
+     "load": "Élastique",
+     "rest": "45\"–1'",
+     "tempo": "",
+     "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
+    },
+    {
+     "name": "Monster Walk (fessiers)",
+     "sets": "2–3",
+     "reps": "12–20 / côté",
+     "load": "Élastique",
+     "rest": "45\"–1'",
+     "tempo": "",
+     "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
+    },
+    {
+     "name": "Standing Hip Adduction (adducteurs)",
+     "sets": "2–3",
+     "reps": "12–20 / côté",
+     "load": "Élastique",
+     "rest": "45\"–1'",
+     "tempo": "",
+     "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
+    }
+   ]
+  },
   {
    "id": "jambesA",
    "cat": "Jambes & Pliométrie",
@@ -779,35 +815,6 @@ const PLAN_NANTES_2027 = {
       "title": "Jambes & Gainage",
       "groups": [
        {
-        "title": "Jambes : Stabilité & Contrôle (Menu C)",
-        "exos": [
-         {
-          "name": "Proprioception \"Horloge\" unipodale",
-          "sets": "3",
-          "reps": "45\" / jambe",
-          "load": "Disque 2–4 kg",
-          "rest": "30\"",
-          "info": "En équilibre sur une jambe légèrement fléchie, toucher le sol avec le disque à 12h, 3h, 6h et 9h."
-         },
-         {
-          "name": "Curtsy Lunges (fentes croisées)",
-          "sets": "3",
-          "reps": "10 / jambe",
-          "load": "Poids de corps",
-          "rest": "1'00",
-          "info": "Renforce le moyen fessier et la stabilité du bassin en dynamique."
-         },
-         {
-          "name": "Skater Jumps (stabilisation 2 s)",
-          "sets": "3",
-          "reps": "8 / jambe",
-          "load": "Poids de corps",
-          "rest": "1'00",
-          "info": "Bond latéral, amorti sur une jambe, tenir l'équilibre 2 s avant de repartir."
-         }
-        ]
-       },
-       {
         "title": "Abdos : Chaîne Antérieure (Menu 2)",
         "exos": [
          {
@@ -833,6 +840,35 @@ const PLAN_NANTES_2027 = {
           "load": "Poids de corps",
           "rest": "45\"",
           "info": "Au ras du sol, mains sous les fesses si besoin, battements rapides en gardant le nombril rentré."
+         }
+        ]
+       },
+       {
+        "title": "Jambes : Stabilité & Contrôle (Menu C)",
+        "exos": [
+         {
+          "name": "Proprioception \"Horloge\" unipodale",
+          "sets": "3",
+          "reps": "45\" / jambe",
+          "load": "Disque 2–4 kg",
+          "rest": "30\"",
+          "info": "En équilibre sur une jambe légèrement fléchie, toucher le sol avec le disque à 12h, 3h, 6h et 9h."
+         },
+         {
+          "name": "Curtsy Lunges (fentes croisées)",
+          "sets": "3",
+          "reps": "10 / jambe",
+          "load": "Poids de corps",
+          "rest": "1'00",
+          "info": "Renforce le moyen fessier et la stabilité du bassin en dynamique."
+         },
+         {
+          "name": "Skater Jumps (stabilisation 2 s)",
+          "sets": "3",
+          "reps": "8 / jambe",
+          "load": "Poids de corps",
+          "rest": "1'00",
+          "info": "Bond latéral, amorti sur une jambe, tenir l'équilibre 2 s avant de repartir."
          }
         ]
        }
@@ -968,34 +1004,34 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "35' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
        {
-        "title": "Jambes : Réactivité & Tendons (Menu A)",
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
         "exos": [
          {
-          "name": "Corde à sauter sur place",
-          "sets": "3",
-          "reps": "35\"",
-          "load": "Poids de corps",
+          "name": "Banded March (psoas)",
+          "sets": "2",
+          "reps": "15 / côté",
+          "load": "Élastique léger",
           "rest": "45\"",
-          "info": "Temps de contact au sol minimal, chevilles raides, genoux quasiment tendus."
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
          },
          {
-          "name": "Proprioception unipodale transfert",
-          "sets": "3",
-          "reps": "1' / jambe",
-          "load": "Disque 3–4 kg",
-          "rest": "30\"",
-          "info": "En équilibre sur une jambe, passe le disque d'une main à l'autre en cercle autour du buste ou en touchant le sol devant toi."
+          "name": "Monster Walk (fessiers)",
+          "sets": "2",
+          "reps": "15 / côté",
+          "load": "Élastique léger",
+          "rest": "45\"",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
          },
          {
-          "name": "Soléaire assis",
-          "sets": "3",
-          "reps": "15",
-          "load": "20 kg",
-          "rest": "1'00",
-          "info": "Mollets assis sur une chaise, barre ou poids posé sur les genoux."
+          "name": "Standing Hip Adduction (adducteurs)",
+          "sets": "2",
+          "reps": "12–15 / côté",
+          "load": "Élastique léger",
+          "rest": "45\"",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
          }
         ]
        },
@@ -1025,6 +1061,35 @@ const PLAN_NANTES_2027 = {
           "load": "Poids de corps",
           "rest": "1'00",
           "info": "Sur le dos, jambes fléchies, omoplates décollées : toucher la cheville droite puis la gauche."
+         }
+        ]
+       },
+       {
+        "title": "Jambes : Réactivité & Tendons (Menu A)",
+        "exos": [
+         {
+          "name": "Corde à sauter sur place",
+          "sets": "3",
+          "reps": "35\"",
+          "load": "Poids de corps",
+          "rest": "45\"",
+          "info": "Temps de contact au sol minimal, chevilles raides, genoux quasiment tendus."
+         },
+         {
+          "name": "Proprioception unipodale transfert",
+          "sets": "3",
+          "reps": "1' / jambe",
+          "load": "Disque 3–4 kg",
+          "rest": "30\"",
+          "info": "En équilibre sur une jambe, passe le disque d'une main à l'autre en cercle autour du buste ou en touchant le sol devant toi."
+         },
+         {
+          "name": "Soléaire assis",
+          "sets": "3",
+          "reps": "15",
+          "load": "20 kg",
+          "rest": "1'00",
+          "info": "Mollets assis sur une chaise, barre ou poids posé sur les genoux."
          }
         ]
        }
@@ -1161,34 +1226,34 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "35' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
        {
-        "title": "Jambes : Puissance Réactive (Menu B)",
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
         "exos": [
          {
-          "name": "Step/Box Jump réactif (sur marche)",
-          "sets": "4",
-          "reps": "5 sauts",
-          "load": "Poids de corps",
-          "rest": "1'15",
-          "info": "Sur une marche ou une chaise stable contre un mur : saut pieds joints, réception souple et silencieuse en quart de squat, redescendre en marchant (jamais en sautant en arrière)."
-         },
-         {
-          "name": "Fentes bulgares dynamiques",
-          "sets": "3",
-          "reps": "8 / jambe",
-          "load": "Haltères 2 × 4 kg",
-          "rest": "1'00",
-          "info": "Pied arrière sur la chaise, descente contrôlée (2 s), remontée vive avec un petit décollage du pied avant si possible."
-         },
-         {
-          "name": "Élévations tibiales (dos au mur)",
-          "sets": "3",
-          "reps": "20",
-          "load": "Poids de corps",
+          "name": "Banded March (psoas)",
+          "sets": "2",
+          "reps": "18–20 / côté",
+          "load": "Élastique léger à modéré",
           "rest": "45\"",
-          "info": "Dos au mur, talons au sol, lever les pointes de pieds vers les tibias. Protège de la périostite."
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
+         },
+         {
+          "name": "Monster Walk (fessiers)",
+          "sets": "2",
+          "reps": "18–20 / côté",
+          "load": "Élastique léger à modéré",
+          "rest": "45\"",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
+         },
+         {
+          "name": "Standing Hip Adduction (adducteurs)",
+          "sets": "2",
+          "reps": "15 / côté",
+          "load": "Élastique léger à modéré",
+          "rest": "45\"",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
          }
         ]
        },
@@ -1218,6 +1283,35 @@ const PLAN_NANTES_2027 = {
           "load": "Poids de corps",
           "rest": "45\"",
           "info": "Au ras du sol, mains sous les fesses si besoin, battements rapides en gardant le nombril rentré."
+         }
+        ]
+       },
+       {
+        "title": "Jambes : Puissance Réactive (Menu B)",
+        "exos": [
+         {
+          "name": "Step/Box Jump réactif (sur marche)",
+          "sets": "4",
+          "reps": "5 sauts",
+          "load": "Poids de corps",
+          "rest": "1'15",
+          "info": "Sur une marche ou une chaise stable contre un mur : saut pieds joints, réception souple et silencieuse en quart de squat, redescendre en marchant (jamais en sautant en arrière)."
+         },
+         {
+          "name": "Fentes bulgares dynamiques",
+          "sets": "3",
+          "reps": "8 / jambe",
+          "load": "Haltères 2 × 4 kg",
+          "rest": "1'00",
+          "info": "Pied arrière sur la chaise, descente contrôlée (2 s), remontée vive avec un petit décollage du pied avant si possible."
+         },
+         {
+          "name": "Élévations tibiales (dos au mur)",
+          "sets": "3",
+          "reps": "20",
+          "load": "Poids de corps",
+          "rest": "45\"",
+          "info": "Dos au mur, talons au sol, lever les pointes de pieds vers les tibias. Protège de la périostite."
          }
         ]
        }
@@ -1356,34 +1450,34 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "40' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
        {
-        "title": "Jambes : Stabilité & Dissociation (Menu C)",
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
         "exos": [
          {
-          "name": "Proprioception \"Horloge\" unipodale",
+          "name": "Banded March (psoas)",
           "sets": "3",
-          "reps": "1' / jambe",
-          "load": "Disque 4 kg",
-          "rest": "30\"",
-          "info": "En équilibre sur une jambe légèrement fléchie, toucher le sol avec le disque à 12h, 3h, 6h et 9h."
+          "reps": "15–20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"–1'",
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
          },
          {
-          "name": "Curtsy Lunges (fentes croisées)",
+          "name": "Monster Walk (fessiers)",
           "sets": "3",
-          "reps": "10 / jambe",
-          "load": "Haltères 2 × 4–6 kg",
-          "rest": "1'00",
-          "info": "Renforce le moyen fessier et la stabilité du bassin en dynamique."
+          "reps": "15–20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"–1'",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
          },
          {
-          "name": "Skater Jumps stabilisés",
+          "name": "Standing Hip Adduction (adducteurs)",
           "sets": "3",
-          "reps": "8 / jambe",
-          "load": "Poids de corps",
-          "rest": "1'00",
-          "info": "Bond latéral, amorti sur une jambe, tenir l'équilibre 2 s avant de repartir."
+          "reps": "15–20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"–1'",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
          }
         ]
        },
@@ -1413,6 +1507,35 @@ const PLAN_NANTES_2027 = {
           "load": "Poids de corps",
           "rest": "45\"",
           "info": "À 4 pattes, tendre bras et jambe opposés, puis ramener coude et genou sous le ventre en arrondissant le dos."
+         }
+        ]
+       },
+       {
+        "title": "Jambes : Stabilité & Dissociation (Menu C)",
+        "exos": [
+         {
+          "name": "Proprioception \"Horloge\" unipodale",
+          "sets": "3",
+          "reps": "1' / jambe",
+          "load": "Disque 4 kg",
+          "rest": "30\"",
+          "info": "En équilibre sur une jambe légèrement fléchie, toucher le sol avec le disque à 12h, 3h, 6h et 9h."
+         },
+         {
+          "name": "Curtsy Lunges (fentes croisées)",
+          "sets": "3",
+          "reps": "10 / jambe",
+          "load": "Haltères 2 × 4–6 kg",
+          "rest": "1'00",
+          "info": "Renforce le moyen fessier et la stabilité du bassin en dynamique."
+         },
+         {
+          "name": "Skater Jumps stabilisés",
+          "sets": "3",
+          "reps": "8 / jambe",
+          "load": "Poids de corps",
+          "rest": "1'00",
+          "info": "Bond latéral, amorti sur une jambe, tenir l'équilibre 2 s avant de repartir."
          }
         ]
        }
@@ -1549,8 +1672,37 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "20' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
+       {
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
+        "exos": [
+         {
+          "name": "Banded March (psoas)",
+          "sets": "2",
+          "reps": "15 / côté",
+          "load": "Élastique léger (activation douce)",
+          "rest": "45\"",
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
+         },
+         {
+          "name": "Monster Walk (fessiers)",
+          "sets": "2",
+          "reps": "15 / côté",
+          "load": "Élastique léger (activation douce)",
+          "rest": "45\"",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
+         },
+         {
+          "name": "Standing Hip Adduction (adducteurs)",
+          "sets": "2",
+          "reps": "15 / côté",
+          "load": "Élastique léger (activation douce)",
+          "rest": "45\"",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
+         }
+        ]
+       },
        {
         "title": "ASSIMILATION 3:1 (Décharge) — Zéro impact pliométrique",
         "exos": [
@@ -1754,33 +1906,34 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "35' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
        {
-        "title": "Jambes : Stabilité & Fentes légères (Menu B adapté)",
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
         "exos": [
          {
-          "name": "Fentes arrière lentes (protection SL 24 km)",
+          "name": "Banded March (psoas)",
           "sets": "3",
-          "reps": "8 / jambe",
-          "load": "Haltères 2 × 4 kg",
-          "rest": "1'00"
+          "reps": "20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"–1'",
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
          },
          {
-          "name": "Step/Box Jump modéré",
+          "name": "Monster Walk (fessiers)",
           "sets": "3",
-          "reps": "5 sauts",
-          "load": "Poids de corps",
-          "rest": "1'15",
-          "info": "Sur une marche ou une chaise stable contre un mur : saut pieds joints, réception souple et silencieuse en quart de squat, redescendre en marchant (jamais en sautant en arrière)."
+          "reps": "20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"–1'",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
          },
          {
-          "name": "Élévations tibiales",
+          "name": "Standing Hip Adduction (adducteurs)",
           "sets": "3",
-          "reps": "20",
-          "load": "Poids de corps",
-          "rest": "45\"",
-          "info": "Dos au mur, talons au sol, lever les pointes de pieds vers les tibias. Protège de la périostite."
+          "reps": "15–20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"–1'",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
          }
         ]
        },
@@ -1810,6 +1963,34 @@ const PLAN_NANTES_2027 = {
           "load": "Poids de corps",
           "rest": "1'00",
           "info": "Sur le dos, jambes fléchies, omoplates décollées : toucher la cheville droite puis la gauche."
+         }
+        ]
+       },
+       {
+        "title": "Jambes : Stabilité & Fentes légères (Menu B adapté)",
+        "exos": [
+         {
+          "name": "Fentes arrière lentes (protection SL 24 km)",
+          "sets": "3",
+          "reps": "8 / jambe",
+          "load": "Haltères 2 × 4 kg",
+          "rest": "1'00"
+         },
+         {
+          "name": "Step/Box Jump modéré",
+          "sets": "3",
+          "reps": "5 sauts",
+          "load": "Poids de corps",
+          "rest": "1'15",
+          "info": "Sur une marche ou une chaise stable contre un mur : saut pieds joints, réception souple et silencieuse en quart de squat, redescendre en marchant (jamais en sautant en arrière)."
+         },
+         {
+          "name": "Élévations tibiales",
+          "sets": "3",
+          "reps": "20",
+          "load": "Poids de corps",
+          "rest": "45\"",
+          "info": "Dos au mur, talons au sol, lever les pointes de pieds vers les tibias. Protège de la périostite."
          }
         ]
        }
@@ -1945,34 +2126,34 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "35' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
        {
-        "title": "Jambes : Réactivité & Tendons (Menu A)",
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
         "exos": [
          {
-          "name": "Corde à sauter sur place",
-          "sets": "4",
-          "reps": "40\"",
-          "load": "Poids de corps",
-          "rest": "45\"",
-          "info": "Temps de contact au sol minimal, chevilles raides, genoux quasiment tendus."
+          "name": "Banded March (psoas)",
+          "sets": "3",
+          "reps": "20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"–1'",
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
          },
          {
-          "name": "Proprioception unipodale transfert",
+          "name": "Monster Walk (fessiers)",
           "sets": "3",
-          "reps": "1' / jambe",
-          "load": "Disque 4 kg",
-          "rest": "30\"",
-          "info": "En équilibre sur une jambe, passe le disque d'une main à l'autre en cercle autour du buste ou en touchant le sol devant toi."
+          "reps": "20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"–1'",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
          },
          {
-          "name": "Soléaire assis (barre/disques genoux)",
+          "name": "Standing Hip Adduction (adducteurs)",
           "sets": "3",
-          "reps": "15",
-          "load": "25 kg",
-          "rest": "1'00",
-          "info": "Mollets assis sur une chaise, barre ou poids posé sur les genoux."
+          "reps": "20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"–1'",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
          }
         ]
        },
@@ -2002,6 +2183,35 @@ const PLAN_NANTES_2027 = {
           "load": "Poids de corps",
           "rest": "45\"",
           "info": "Au ras du sol, mains sous les fesses si besoin, battements rapides en gardant le nombril rentré."
+         }
+        ]
+       },
+       {
+        "title": "Jambes : Réactivité & Tendons (Menu A)",
+        "exos": [
+         {
+          "name": "Corde à sauter sur place",
+          "sets": "4",
+          "reps": "40\"",
+          "load": "Poids de corps",
+          "rest": "45\"",
+          "info": "Temps de contact au sol minimal, chevilles raides, genoux quasiment tendus."
+         },
+         {
+          "name": "Proprioception unipodale transfert",
+          "sets": "3",
+          "reps": "1' / jambe",
+          "load": "Disque 4 kg",
+          "rest": "30\"",
+          "info": "En équilibre sur une jambe, passe le disque d'une main à l'autre en cercle autour du buste ou en touchant le sol devant toi."
+         },
+         {
+          "name": "Soléaire assis (barre/disques genoux)",
+          "sets": "3",
+          "reps": "15",
+          "load": "25 kg",
+          "rest": "1'00",
+          "info": "Mollets assis sur une chaise, barre ou poids posé sur les genoux."
          }
         ]
        }
@@ -2138,34 +2348,34 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "35' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
        {
-        "title": "Jambes : Stabilité & Dissociation (Menu C)",
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
         "exos": [
          {
-          "name": "Proprioception \"Horloge\" unipodale",
+          "name": "Banded March (psoas)",
           "sets": "3",
-          "reps": "1' / jambe",
-          "load": "Disque 4 kg",
-          "rest": "30\"",
-          "info": "En équilibre sur une jambe légèrement fléchie, toucher le sol avec le disque à 12h, 3h, 6h et 9h."
+          "reps": "20 / côté",
+          "load": "Élastique modéré à ferme",
+          "rest": "1'",
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
          },
          {
-          "name": "Curtsy Lunges",
+          "name": "Monster Walk (fessiers)",
           "sets": "3",
-          "reps": "8 / jambe",
-          "load": "Haltères 2 × 4 kg",
-          "rest": "1'00",
-          "info": "Renforce le moyen fessier et la stabilité du bassin en dynamique."
+          "reps": "20 / côté",
+          "load": "Élastique modéré à ferme",
+          "rest": "1'",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
          },
          {
-          "name": "Skater Jumps fluides",
+          "name": "Standing Hip Adduction (adducteurs)",
           "sets": "3",
-          "reps": "8 / jambe",
-          "load": "Poids de corps",
-          "rest": "1'00",
-          "info": "Bond latéral, amorti sur une jambe, tenir l'équilibre 2 s avant de repartir."
+          "reps": "20 / côté",
+          "load": "Élastique modéré à ferme",
+          "rest": "1'",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
          }
         ]
        },
@@ -2195,6 +2405,35 @@ const PLAN_NANTES_2027 = {
           "load": "Poids de corps",
           "rest": "45\"",
           "info": "À 4 pattes, tendre bras et jambe opposés, puis ramener coude et genou sous le ventre en arrondissant le dos."
+         }
+        ]
+       },
+       {
+        "title": "Jambes : Stabilité & Dissociation (Menu C)",
+        "exos": [
+         {
+          "name": "Proprioception \"Horloge\" unipodale",
+          "sets": "3",
+          "reps": "1' / jambe",
+          "load": "Disque 4 kg",
+          "rest": "30\"",
+          "info": "En équilibre sur une jambe légèrement fléchie, toucher le sol avec le disque à 12h, 3h, 6h et 9h."
+         },
+         {
+          "name": "Curtsy Lunges",
+          "sets": "3",
+          "reps": "8 / jambe",
+          "load": "Haltères 2 × 4 kg",
+          "rest": "1'00",
+          "info": "Renforce le moyen fessier et la stabilité du bassin en dynamique."
+         },
+         {
+          "name": "Skater Jumps fluides",
+          "sets": "3",
+          "reps": "8 / jambe",
+          "load": "Poids de corps",
+          "rest": "1'00",
+          "info": "Bond latéral, amorti sur une jambe, tenir l'équilibre 2 s avant de repartir."
          }
         ]
        }
@@ -2294,8 +2533,37 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "30' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
+       {
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
+        "exos": [
+         {
+          "name": "Banded March (psoas)",
+          "sets": "2",
+          "reps": "12 / côté",
+          "load": "Élastique très léger (zéro fatigue)",
+          "rest": "45\"",
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
+         },
+         {
+          "name": "Monster Walk (fessiers)",
+          "sets": "2",
+          "reps": "12 / côté",
+          "load": "Élastique très léger (zéro fatigue)",
+          "rest": "45\"",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
+         },
+         {
+          "name": "Standing Hip Adduction (adducteurs)",
+          "sets": "2",
+          "reps": "12 / côté",
+          "load": "Élastique très léger (zéro fatigue)",
+          "rest": "45\"",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
+         }
+        ]
+       },
        {
         "title": "Veille Test 10 km (Activation douce) — Zéro fatigue musculaire",
         "exos": [
@@ -2500,8 +2768,58 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "35' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
+       {
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
+        "exos": [
+         {
+          "name": "Banded March (psoas)",
+          "sets": "3",
+          "reps": "20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"–1'",
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
+         },
+         {
+          "name": "Monster Walk (fessiers)",
+          "sets": "3",
+          "reps": "20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"–1'",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
+         },
+         {
+          "name": "Standing Hip Adduction (adducteurs)",
+          "sets": "3",
+          "reps": "20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"–1'",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
+         }
+        ]
+       },
+       {
+        "title": "Abdos : Anti-Rotation (Menu 1 allégé)",
+        "exos": [
+         {
+          "name": "Planche ventrale avec rotations bassin",
+          "sets": "3",
+          "reps": "16 alternances",
+          "load": "Poids de corps",
+          "rest": "45\"",
+          "info": "En appui sur les coudes, rotation lente du bassin pour effleurer le sol à droite puis à gauche."
+         },
+         {
+          "name": "Crunchs lestés",
+          "sets": "3",
+          "reps": "12",
+          "load": "Disque 5–8 kg",
+          "rest": "45\"",
+          "info": "Disque tenu bras tendus vers le plafond, enrouler les omoplates en expirant, sans tirer sur la nuque."
+         }
+        ]
+       },
        {
         "title": "Jambes : Réactivité Légère (Menu A allégé)",
         "exos": [
@@ -2528,27 +2846,6 @@ const PLAN_NANTES_2027 = {
           "load": "20 kg",
           "rest": "1'00",
           "info": "Mollets assis sur une chaise, barre ou poids posé sur les genoux."
-         }
-        ]
-       },
-       {
-        "title": "Abdos : Anti-Rotation (Menu 1 allégé)",
-        "exos": [
-         {
-          "name": "Planche ventrale avec rotations bassin",
-          "sets": "3",
-          "reps": "16 alternances",
-          "load": "Poids de corps",
-          "rest": "45\"",
-          "info": "En appui sur les coudes, rotation lente du bassin pour effleurer le sol à droite puis à gauche."
-         },
-         {
-          "name": "Crunchs lestés",
-          "sets": "3",
-          "reps": "12",
-          "load": "Disque 5–8 kg",
-          "rest": "45\"",
-          "info": "Disque tenu bras tendus vers le plafond, enrouler les omoplates en expirant, sans tirer sur la nuque."
          }
         ]
        }
@@ -2685,33 +2982,34 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "40' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
        {
-        "title": "Jambes : Éveil Nerveux (Menu B allégé)",
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
         "exos": [
          {
-          "name": "Step/Box Jump souple (avant SL 32 km)",
+          "name": "Banded March (psoas)",
           "sets": "3",
-          "reps": "5 sauts",
-          "load": "Poids de corps",
-          "rest": "1'15",
-          "info": "Sur une marche ou une chaise stable contre un mur : saut pieds joints, réception souple et silencieuse en quart de squat, redescendre en marchant (jamais en sautant en arrière)."
+          "reps": "20 / côté",
+          "load": "Élastique modéré à ferme",
+          "rest": "1'",
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
          },
          {
-          "name": "Fentes arrière au poids du corps",
-          "sets": "2",
-          "reps": "8 / jambe",
-          "load": "Poids de corps",
-          "rest": "1'00"
+          "name": "Monster Walk (fessiers)",
+          "sets": "3",
+          "reps": "20 / côté",
+          "load": "Élastique modéré à ferme",
+          "rest": "1'",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
          },
          {
-          "name": "Élévations tibiales antérieures",
+          "name": "Standing Hip Adduction (adducteurs)",
           "sets": "3",
-          "reps": "15",
-          "load": "Poids de corps",
-          "rest": "45\"",
-          "info": "Dos au mur, talons au sol, lever les pointes de pieds vers les tibias. Protège de la périostite."
+          "reps": "20 / côté",
+          "load": "Élastique modéré à ferme",
+          "rest": "1'",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
          }
         ]
        },
@@ -2741,6 +3039,34 @@ const PLAN_NANTES_2027 = {
           "load": "Poids de corps",
           "rest": "45\"",
           "info": "À 4 pattes, tendre bras et jambe opposés, puis ramener coude et genou sous le ventre en arrondissant le dos."
+         }
+        ]
+       },
+       {
+        "title": "Jambes : Éveil Nerveux (Menu B allégé)",
+        "exos": [
+         {
+          "name": "Step/Box Jump souple (avant SL 32 km)",
+          "sets": "3",
+          "reps": "5 sauts",
+          "load": "Poids de corps",
+          "rest": "1'15",
+          "info": "Sur une marche ou une chaise stable contre un mur : saut pieds joints, réception souple et silencieuse en quart de squat, redescendre en marchant (jamais en sautant en arrière)."
+         },
+         {
+          "name": "Fentes arrière au poids du corps",
+          "sets": "2",
+          "reps": "8 / jambe",
+          "load": "Poids de corps",
+          "rest": "1'00"
+         },
+         {
+          "name": "Élévations tibiales antérieures",
+          "sets": "3",
+          "reps": "15",
+          "load": "Poids de corps",
+          "rest": "45\"",
+          "info": "Dos au mur, talons au sol, lever les pointes de pieds vers les tibias. Protège de la périostite."
          }
         ]
        }
@@ -2869,8 +3195,37 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "45' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
+       {
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
+        "exos": [
+         {
+          "name": "Banded March (psoas)",
+          "sets": "2",
+          "reps": "15 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"",
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
+         },
+         {
+          "name": "Monster Walk (fessiers)",
+          "sets": "2",
+          "reps": "15 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
+         },
+         {
+          "name": "Standing Hip Adduction (adducteurs)",
+          "sets": "2",
+          "reps": "15 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
+         }
+        ]
+       },
        {
         "title": "Semaine Pic 85 km (Séance Express) — Minimaliste avant la SL Reine 34 km",
         "exos": [
@@ -3004,8 +3359,37 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "30' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
+       {
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
+        "exos": [
+         {
+          "name": "Banded March (psoas)",
+          "sets": "2",
+          "reps": "15 / côté",
+          "load": "Élastique léger (fluide)",
+          "rest": "45\"",
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
+         },
+         {
+          "name": "Monster Walk (fessiers)",
+          "sets": "2",
+          "reps": "15 / côté",
+          "load": "Élastique léger (fluide)",
+          "rest": "45\"",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
+         },
+         {
+          "name": "Standing Hip Adduction (adducteurs)",
+          "sets": "2",
+          "reps": "15 / côté",
+          "load": "Élastique léger (fluide)",
+          "rest": "45\"",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
+         }
+        ]
+       },
        {
         "title": "ASSIMILATION 3:1 (Décharge) — Régénération après le pic",
         "exos": [
@@ -3202,8 +3586,58 @@ const PLAN_NANTES_2027 = {
      "type": "EF",
      "detail": "35' EF",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
+       {
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
+        "exos": [
+         {
+          "name": "Banded March (psoas)",
+          "sets": "2",
+          "reps": "15–20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"",
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
+         },
+         {
+          "name": "Monster Walk (fessiers)",
+          "sets": "2",
+          "reps": "15–20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
+         },
+         {
+          "name": "Standing Hip Adduction (adducteurs)",
+          "sets": "2",
+          "reps": "15–20 / côté",
+          "load": "Élastique modéré",
+          "rest": "45\"",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
+         }
+        ]
+       },
+       {
+        "title": "Abdos : Anti-Rotation & Transfert (Menu 1)",
+        "exos": [
+         {
+          "name": "Planche rotations bassin",
+          "sets": "2",
+          "reps": "16 alternances",
+          "load": "Poids de corps",
+          "rest": "45\"",
+          "info": "En appui sur les coudes, rotation lente du bassin pour effleurer le sol à droite puis à gauche."
+         },
+         {
+          "name": "Crunchs lestés",
+          "sets": "2",
+          "reps": "12",
+          "load": "Disque 5 kg",
+          "rest": "45\"",
+          "info": "Disque tenu bras tendus vers le plafond, enrouler les omoplates en expirant, sans tirer sur la nuque."
+         }
+        ]
+       },
        {
         "title": "Jambes : Tonus & Équilibre (Menu A)",
         "exos": [
@@ -3230,27 +3664,6 @@ const PLAN_NANTES_2027 = {
           "load": "20 kg",
           "rest": "1'00",
           "info": "Mollets assis sur une chaise, barre ou poids posé sur les genoux."
-         }
-        ]
-       },
-       {
-        "title": "Abdos : Anti-Rotation & Transfert (Menu 1)",
-        "exos": [
-         {
-          "name": "Planche rotations bassin",
-          "sets": "2",
-          "reps": "16 alternances",
-          "load": "Poids de corps",
-          "rest": "45\"",
-          "info": "En appui sur les coudes, rotation lente du bassin pour effleurer le sol à droite puis à gauche."
-         },
-         {
-          "name": "Crunchs lestés",
-          "sets": "2",
-          "reps": "12",
-          "load": "Disque 5 kg",
-          "rest": "45\"",
-          "info": "Disque tenu bras tendus vers le plafond, enrouler les omoplates en expirant, sans tirer sur la nuque."
          }
         ]
        }
@@ -3370,8 +3783,37 @@ const PLAN_NANTES_2027 = {
      "type": "Repos",
      "detail": "REPOS",
      "muscu": {
-      "title": "Jambes & Gainage",
+      "title": "Hanches, Abdos & Jambes",
       "groups": [
+       {
+        "title": "Psoas, Fessiers & Adducteurs (élastique)",
+        "exos": [
+         {
+          "name": "Banded March (psoas)",
+          "sets": "2",
+          "reps": "12 / côté",
+          "load": "Élastique très léger (réveil doux)",
+          "rest": "45\"",
+          "info": "Élastique autour des pieds : monter un genou à 90° contre la résistance, buste droit, gainé, puis alterner. Renforce le psoas, moteur de la montée du genou."
+         },
+         {
+          "name": "Monster Walk (fessiers)",
+          "sets": "2",
+          "reps": "12 / côté",
+          "load": "Élastique très léger (réveil doux)",
+          "rest": "45\"",
+          "info": "Élastique au-dessus des genoux ou aux chevilles, en demi-squat : petits pas en diagonale vers l'avant, genoux poussés vers l'extérieur, bassin stable."
+         },
+         {
+          "name": "Standing Hip Adduction (adducteurs)",
+          "sets": "2",
+          "reps": "12 / côté",
+          "load": "Élastique très léger (réveil doux)",
+          "rest": "45\"",
+          "info": "Élastique fixé bas à un point fixe et à la cheville : debout, ramener la jambe tendue vers l'intérieur devant l'autre, retour freiné."
+         }
+        ]
+       },
        {
         "title": "Avant Semi-Marathon du 11 Avril — Zéro fatigue musculaire",
         "exos": [
