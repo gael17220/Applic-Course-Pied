@@ -1,7 +1,7 @@
 {
   "version": 2,
   "activePrepId": "marathon-nantes-2027",
-  "updatedAt": 1798497239641,
+  "updatedAt": 1798563834830,
   "preps": [
     {
       "id": "marathon-la-rochelle-2026",
@@ -5271,7 +5271,8 @@
         "W2_Lundi_mob_exo_2": true,
         "W2_Lundi_mob_exo_3": true,
         "W2_Lundi_mob_exo_4": true,
-        "W2_Lundi_mob": true
+        "W2_Lundi_mob": true,
+        "W2_Mardi_run": true
       },
       "km": {
         "W3_Mardi_xmxi1c8ef": 6.5,
@@ -5283,7 +5284,8 @@
         "W1_Mardi": 8.8,
         "W1_Mercredi": 9.02,
         "W1_Vendredi": 9,
-        "W1_Dimanche": 14
+        "W1_Dimanche": 14,
+        "W2_Mardi": 8
       },
       "notes": {
         "W0_Mardi_run": "Séance échangée avec lundi car piscine ",
